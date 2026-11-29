@@ -191,6 +191,15 @@ const ATTR = (() => {
   }
   if (!a.landing_page) a.landing_page = location.origin + location.pathname;
   if (!a.referrer) a.referrer = document.referrer || "";
+  // the referrer from inside the site (came here from another page) → where the visit started, kept by
+  // SiteScript.astro for 7 days (localStorage "zb_ref_v1") – so a visitor from Google stays "Google"
+  try {
+    const h = a.referrer ? new URL(a.referrer).hostname : "";
+    if (!h || h === location.hostname || /(^|\.)zebra-finance\.co\.il$/.test(h)) {
+      const x = JSON.parse(localStorage.getItem("zb_ref_v1"));
+      a.referrer = x && x.ts && x.ref && Date.now() - x.ts < 7 * 864e5 ? x.ref : "";
+    }
+  } catch (e) {}
   if (!a.fbclid_ts && a.fbclid) a.fbclid_ts = Date.now();
   ss.set("zb_attr", JSON.stringify(a));
   if (keys.some((k) => a[k])) { try { localStorage.setItem(LKEY, JSON.stringify({ ts: hasFresh || !storedTs ? Date.now() : storedTs, a })); } catch (e) {} }

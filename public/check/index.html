@@ -14,6 +14,7 @@
 <link rel="preload" as="image" href="/images/zebra-car.webp" />
 
 <!-- Tailwind (CDN build for the prototype — see README-check.md for a compiled production build) -->
+<script src="/consent.js"></script>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
   tailwind.config = {
@@ -212,11 +213,16 @@ const fbc = () => getCookie("_fbc") || (ATTR.fbclid ? `fb.1.${ATTR.fbclid_ts}.${
    No amounts, lien status, balances or loan purpose are ever included. */
 const Track = {
   log: [],
+  // Pixel is loaded through public/consent.js (cookie notice banner).
+  consented() { return !!(window.zbConsent && window.zbConsent.granted()); },
   init() {
-    if (DEMO || !CONFIG.metaPixelId) return;
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
-    window.fbq.disablePushState = true;   // we send one PageView per step ourselves (with event_id for CAPI dedup)
-    window.fbq("init", CONFIG.metaPixelId);
+    if (DEMO || !CONFIG.metaPixelId || !window.zbConsent) return;
+    window.zbConsent.onGrant(() => {
+      if (window.fbq) return;
+      window.zbConsent.loadPixel();
+      window.fbq.disablePushState = true;   // we send one PageView per step ourselves (with event_id for CAPI dedup)
+      window.fbq("init", CONFIG.metaPixelId);
+    });
   },
   // fires Pixel (browser) + mirrors to CAPI (server) with the same event_id
   fire(name, { custom = false, eventId = uuid(), server = true } = {}) {
@@ -224,7 +230,7 @@ const Track = {
     this.log.push({ name, eventId, at: new Date().toISOString() });
     if (DEMO) { console.info("%c[demo] Meta event", "color:#5FA833", name, { eventId, params }); return eventId; }
     if (window.fbq) window.fbq(custom ? "trackCustom" : "track", name, params, { eventID: eventId });
-    if (server) {
+    if (server && this.consented()) {
       const body = JSON.stringify({ event_name: name, event_id: eventId, event_source_url: location.href, fbp: getCookie("_fbp"), fbc: fbc() });
       try {
         const ok = navigator.sendBeacon && navigator.sendBeacon(CONFIG.apiBase + "/track", new Blob([body], { type: "application/json" }));

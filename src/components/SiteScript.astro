@@ -18,6 +18,17 @@
     localStorage.setItem(KEY, JSON.stringify({ ts: Date.now(), a: a }));
   } catch (e) {}
 })();
+/* Where the visitor came from outside the site (Google, ChatGPT…), kept 7 days (localStorage "zb_ref_v1"),
+   so a lead sent after moving between pages still says where the visit started. Read by the forms and /check. */
+(function () {
+  try {
+    var r = document.referrer || "";
+    if (!r) return;
+    var h = new URL(r).hostname.toLowerCase();
+    if (h === location.hostname || /(^|\.)zebra-finance\.co\.il$/.test(h)) return;
+    localStorage.setItem("zb_ref_v1", JSON.stringify({ ts: Date.now(), ref: r.slice(0, 300) }));
+  } catch (e) {}
+})();
 </script>
 <script is:inline>
 /* =========================================================================
@@ -36,11 +47,24 @@ const CONFIG = {
 /* ----- לכידת פרמטרי UTM וטראקינג (נטענים מכתובת העמוד) ----- */
 const tracking = (function(){
   const p = new URLSearchParams(location.search), t = {};
-  ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(k=>{
+  const KEYS = ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"];
+  KEYS.forEach(k=>{
     const v = p.get(k); if(v) t[k] = v;
   });
-  t.landing_page = location.href;
-  t.referrer = document.referrer || "";
+  const recent = (key) => { try { const x = JSON.parse(localStorage.getItem(key)); return x && x.ts && Date.now() - x.ts < 7 * 864e5 ? x : null; } catch (e) { return null; } };
+  // no ad params in this page's URL → the ones kept from an earlier page / visit (7 days)
+  if (!KEYS.some(k=>t[k])) { const st = (recent("zb_attr_v1") || {}).a || {}; KEYS.forEach(k=>{ if(st[k]) t[k] = String(st[k]); }); }
+  // the referrer from outside the site (this page's, or the one kept when the visit started)
+  let ref = document.referrer || "";
+  try { const h = new URL(ref).hostname; if (h === location.hostname || /(^|\.)zebra-finance\.co\.il$/.test(h)) ref = ""; } catch (e) { ref = ""; }
+  t.referrer = ref || (recent("zb_ref_v1") || {}).ref || "";
+  // the page link carries all of it – it is the line monday shows for website leads, and the worker reads it
+  try {
+    const u = new URL(location.href);
+    KEYS.forEach(k=>{ if(t[k] && !u.searchParams.get(k)) u.searchParams.set(k, t[k]); });
+    if (t.referrer) u.searchParams.set("ref", t.referrer);
+    t.landing_page = u.toString().slice(0, 1000);
+  } catch (e) { t.landing_page = location.href; }
   return t;
 })();
 

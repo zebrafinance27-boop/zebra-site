@@ -300,7 +300,7 @@ function computeEquity(s) {
   return { equity: null, basis: "incomplete" };
 }
 // No room for the minimum loan: the car is worth less than it, or the existing loan leaves less than it free.
-// An unknown balance can't be judged here, so that visitor continues and the details are checked by phone.
+// (An existing loan always comes with its balance: the "unknown balance" option was removed.)
 function notEligible(s) {
   if (Number(s.value) < CONFIG.minLoan) return true;
   const { equity } = computeEquity(s);
@@ -310,7 +310,7 @@ function notEligible(s) {
 function maxStep(s) {
   if (!s.year) return 1;
   if (!(s.value >= CONFIG.value.min)) return 2;
-  if (!s.lien || (s.lien === "loan" && !s.balanceUnknown && !(s.balance > 0)) || notEligible(s)) return 3;
+  if (!s.lien || (s.lien === "loan" && !(s.balance > 0)) || notEligible(s)) return 3;
   if (!(s.amount >= CONFIG.amount.min)) return 4;
   return 5;
 }
@@ -602,7 +602,8 @@ function StepLien({ s, set, next }) {
     else revealUnderHeader(document.getElementById("balPanel"));   // bring the balance question above the keyboard
   };
   useEffect(() => { if (s.lien === "loan") revealUnderHeader(document.getElementById("balPanel")); }, []);
-  const balInvalid = s.lien === "loan" && !s.balanceUnknown && (s.balance === "" || s.balance === 0);
+  // the balance is required: an unknown balance brought many leads with no room for a loan (removed on purpose)
+  const balInvalid = s.lien === "loan" && !(Number(s.balance) > 0);
   return html`<div>
     <${StepTitle} title="האם קיימת כיום הלוואה על הרכב?" />
     <div className="grid gap-2.5">
@@ -613,14 +614,7 @@ function StepLien({ s, set, next }) {
     ${s.lien === "loan" && html`<div id="balPanel" className="mt-4 rounded-3xl border border-line bg-paper p-5 rise">
       <label htmlFor="balIn" className="block text-[16px] font-bold">מהי יתרת ההלוואה הקיימת על הרכב?</label>
       <p className="text-[13.5px] text-ink-500 mt-1 mb-3">בערך זה גם בסדר.</p>
-      <div className=${s.balanceUnknown ? "opacity-40 pointer-events-none" : ""}>
-        <${MoneyInput} id="balIn" revealTarget="balPanel" autoFocus=${true} value=${s.balance} placeholder="למשל 30,000" onChange=${(v) => set({ balance: v, balanceUnknown: false })} onEnter=${() => !balInvalid && next()} />
-      </div>
-      <button type="button" onClick=${() => set({ balanceUnknown: !s.balanceUnknown })} aria-pressed=${s.balanceUnknown}
-        className="mt-3 flex items-center gap-2.5 text-[14.5px] font-semibold">
-        <span className=${"w-6 h-6 rounded-md border-2 grid place-items-center " + (s.balanceUnknown ? "bg-brand border-brand text-white" : "border-[#cfd2cb] bg-white")}>${s.balanceUnknown && html`<${Icon} n="check" className="w-3.5 h-3.5" sw=${3} />`}</span>
-        לא יודע/ת את היתרה המדויקת
-      </button>
+      <${MoneyInput} id="balIn" revealTarget="balPanel" autoFocus=${true} value=${s.balance} placeholder="למשל 30,000" onChange=${(v) => set({ balance: v, balanceUnknown: false })} onEnter=${() => !balInvalid && next()} />
       <div className="mt-5"><${PrimaryButton} onClick=${next} disabled=${balInvalid}>המשך <${Icon} n="arrowL" className="w-5 h-5" /><//></div>
     </div>`}
     <${TrustLine} icon="lock">הפרטים נשמרים רק לצורך בדיקת הבקשה<//>

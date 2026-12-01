@@ -90,6 +90,8 @@ export default async (req) => {
   if (!/^05\d{8}$/.test(phone)) errors.push("phone");
   if (!year) errors.push("vehicle_year");
   if (!lien) errors.push("lien_status");
+  // an existing loan must come with its balance (the "don't know the balance" option was removed from the page)
+  else if (lien === "loan" && !(balance > 0)) errors.push("existing_loan_balance");
   if (value == null || Number.isNaN(value) || Number.isNaN(balance) || amount === null || Number.isNaN(amount)) errors.push("amounts");
   else if (amount > value) errors.push("requested_amount_exceeds_vehicle_value");
   else if (amount < MIN_LOAN) errors.push("requested_amount_below_minimum");

@@ -166,6 +166,12 @@ function submitLead(){
   // סיכום שאלון מוכן (שדה אחד קבוע) — שורה לכל שאלה: "שאלה ← תשובה"
   const qa_summary=Object.entries(qa).map(([q,a])=>`${q} ← ${a}`).join("\n");
 
+  // Dec 3: a lead id for this form too (like the /check page) – it rides in the page link that monday shows
+  // ("zlid"), so the worker can fill "Lead id" and report the lead's quality to Meta, matched to this visit.
+  const leadId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("zb-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12));
+  const tr=Object.assign({},tracking);
+  try{const u=new URL(tr.landing_page||location.href);u.searchParams.set("zlid",leadId);tr.landing_page=u.toString();}catch(e){}
+
   const lead=Object.assign({
     name:name.value.trim(),
     phone:normalizePhone(phone.value),
@@ -173,7 +179,7 @@ function submitLead(){
     time:new Date().toLocaleString("he-IL"),
     form_version:"2026-06-17-qa",
     qa_summary:qa_summary
-  }, qa, tracking);
+  }, qa, tr, {lead_id:leadId});
 
   // שליחה כ-form-urlencoded (כמו טופס רגיל): כל שדה מגיע בנפרד, בלי צורך ב-Parse JSON.
   // סוג תוכן זה נחשב "בקשה פשוטה" ולכן אינו מפעיל CORS preflight.
@@ -188,8 +194,19 @@ function submitLead(){
   });
 
 
-  // אירוע Lead לפיקסל של מטא (פייסבוק) — נורה רק לאחר שליחה מוצלחת
-  if(window.fbq) fbq('track','Lead');
+  // אירוע Lead לפיקסל של מטא (פייסבוק) — with an event id, so the server copy below is de-duplicated
+  const eventId="lead-"+leadId;
+  if(window.fbq) fbq('track','Lead',{},{eventID:eventId});
+  // Dec 3: the browser identifiers (Meta cookies) → our own function → the worker (kept by lead id for the
+  // quality report) and a server-side Lead to Meta. Never blocks the form; a failure changes nothing for the client.
+  try{
+    const ck=(n)=>{const m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?decodeURIComponent(m[1]):"";};
+    let fbc=ck("_fbc");
+    if(!fbc&&tr.fbclid) fbc="fb.1."+Date.now()+"."+tr.fbclid;
+    fetch("/api/lead-meta",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+      body:JSON.stringify({lead_id:leadId,event_id:eventId,fbc:fbc,fbp:ck("_fbp"),event_source_url:location.href,
+        full_name:lead.name,phone:lead.phone,email:lead.email})}).catch(()=>{});
+  }catch(e){}
 
   if(CONFIG.sendToWhatsApp){
     const qaLines=Object.entries(qa).map(([q,a])=>`${q} ${a}`).join("%0A");

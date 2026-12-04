@@ -71,7 +71,7 @@
         <div class="ps-in"><label for="psEmail">מייל</label><input id="psEmail" type="email" autocomplete="email" dir="ltr" /></div>
       </div>
       <input class="ps-hp" id="psCompany" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <label class="ps-consent"><input type="checkbox" id="psConsent" /><span>אני מאשר/ת לזברה לשמור ולהעביר את הפרטים לצורך בדיקת הבקשה ויצירת קשר בטלפון, ב-SMS, בוואטסאפ או במייל, בהתאם ל<a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
+      <label class="ps-consent"><input type="checkbox" id="psConsent" /><span>אני מאשר/ת לזברה לשמור ולהעביר את הפרטים לצורך בדיקת הבקשה ויצירת קשר בטלפון, ב-SMS, בוואטסאפ או במייל, וכן להעביר את פרטי הקשר בצורה מוצפנת ל-Meta (פייסבוק) לצורך מדידת הפרסום ושיפורו, בהתאם ל<a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
       <p class="ps-err" id="psErr" role="alert"></p>
       <button type="submit" class="ps-cta ps-send" id="psSend">שליחה</button>
     </form>
@@ -178,7 +178,7 @@
     var at = attribution();
     var payload = {
       lead_id: leadId, full_name: name, phone: phone, email: email, consent: true,
-      consent_text: "אישור העברת פרטים לצורך בדיקת הבקשה ויצירת קשר, בהתאם למדיניות הפרטיות",
+      consent_text: "אישור העברת פרטים לצורך בדיקת הבקשה ויצירת קשר, וכן העברת פרטי קשר מוצפנים ל-Meta לצורך מדידת הפרסום, בהתאם למדיניות הפרטיות",
       property_value: s.value, existing_mortgage: s.mortgage, requested_amount: s.amount, term_years: s.years,
       utm_source: at.utm_source, utm_medium: at.utm_medium, utm_campaign: at.utm_campaign,
       utm_content: at.utm_content, utm_term: at.utm_term, fbclid: at.fbclid,

@@ -82,6 +82,7 @@ button{font-family:inherit}
 .wz-submit{width:100%;margin-top:6px}
 .privacy-note{font-size:.82rem;color:var(--muted);margin-top:14px;text-align:center}
 .privacy-note svg{width:13px;height:13px;vertical-align:-2px;stroke:var(--green-deep)}
+.privacy-note a{color:var(--green-darker);text-decoration:underline}
 .result{text-align:center;padding:18px 6px 8px}
 .result .badge{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;animation:pop .4s ease}
 .result .badge.ok{background:var(--green-deep)}

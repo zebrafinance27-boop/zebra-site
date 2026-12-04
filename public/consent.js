@@ -1,28 +1,52 @@
-/* Zebra cookie notice — shared by the Astro site (Base.astro) and /check/.
-   - Shows an informational banner (one "got it" button) until the visitor dismisses it.
-   - Meta Pixel and measurement run for every visitor; the banner and /privacy/ say so.
+/* Zebra cookie consent — shared by the Astro site (Base.astro) and /check/.
+   - Shows a banner until the visitor chooses "accept" or "necessary only".
+   - Meta Pixel (and anything registered with zbConsent.onGrant) runs ONLY after "accept".
+   - "necessary only" removes Meta's _fbp / _fbc cookies and nothing is loaded.
+   - Any element with [data-cookie-settings] reopens the banner so the choice can be changed.
+   Leads still reach Meta server-side (CAPI) under the lead form's own consent text — not through cookies.
    The text is a reasonable default; have the exact legal wording checked by a qualified advisor. */
 (function () {
   "use strict";
   if (window.zbConsent) return;
 
-  var KEY = "zebra_cookie_notice_v2";
+  var KEY = "zebra_cookie_consent_v3"; // v3: every visitor chooses again (accept / necessary only)
   var PIXEL_ID = "3921297834677512";
+  var waiting = [];
 
   function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function write(v) { try { localStorage.setItem(KEY, v); localStorage.removeItem("zebra_cookie_consent"); } catch (e) {} }
+  function write(v) {
+    try {
+      localStorage.setItem(KEY, v);
+      ["zebra_cookie_consent", "zebra_cookie_consent_v2", "zebra_cookie_notice_v2"].forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
 
   function loadPixel() {
     if (window.fbq) return;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
   }
 
+  function clearTrackingCookies() {
+    var host = location.hostname.replace(/^www\./, "");
+    ["_fbp", "_fbc"].forEach(function (n) {
+      ["", "; domain=" + host, "; domain=." + host].forEach(function (d) {
+        document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
+      });
+    });
+  }
+
+  function runGranted() {
+    var list = waiting; waiting = [];
+    list.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+  }
+
   var api = {
-    get: read,
-    granted: function () { return true; },  // measurement runs for every visitor
+    get: read,                                   // "granted" | "denied" | null
+    granted: function () { return read() === "granted"; },
     pixelId: PIXEL_ID,
     loadPixel: loadPixel,
-    onGrant: function (fn) { fn(); },
+    // run fn now if the visitor already agreed, otherwise once they click "accept"
+    onGrant: function (fn) { if (api.granted()) fn(); else waiting.push(fn); },
     open: function () { show(); },
   };
   window.zbConsent = api;
@@ -38,9 +62,11 @@
     ".zbc p{font-size:.92rem;color:#5c6660;line-height:1.55;margin:0}" +
     ".zbc a{color:#2f5a13;font-weight:600;text-decoration:underline}" +
     ".zbc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}" +
-    ".zbc button{font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;border-radius:12px;padding:11px 26px;transition:transform .15s,background .18s,border-color .18s}" +
-    ".zbc-yes{background:#437d20;color:#fff;border:1.6px solid #437d20}" +
+    ".zbc button{font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;border-radius:12px;padding:11px 22px;transition:transform .15s,background .18s,border-color .18s}" +
+    ".zbc-yes{background:#437d20;color:#fff;border:1.6px solid #437d20;padding-inline:30px!important}" +
     ".zbc-yes:hover{background:#2f5a13;border-color:#2f5a13;transform:translateY(-1px)}" +
+    ".zbc-no{background:#fff;color:#2f5a13;border:1.6px solid #cfd8c6}" +
+    ".zbc-no:hover{border-color:#5fa833;background:#f6faf1}" +
     ".zbc button:focus-visible{outline:3px solid #14181b;outline-offset:2px}" +
     "@media (max-width:520px){.zbc-card{flex-direction:column;gap:10px;padding:18px}.zbc-ico{display:none}.zbc-actions button{flex:1}}" +
     "@media (prefers-reduced-motion:reduce){.zbc-card{transition:opacity .2s;transform:none}}" +
@@ -65,17 +91,18 @@
         '<div class="zbc-ico" aria-hidden="true">🍪</div>' +
         "<div>" +
           '<h2 id="zbcTitle">האתר משתמש בעוגיות</h2>' +
-          '<p id="zbcText">אנחנו משתמשים בעוגיות כדי שהאתר יעבוד, וגם בעוגיות מדידה ופרסום של צדדים שלישיים (כמו Meta Pixel) ' +
-          'כדי להבין איך משתמשים באתר ולשפר את הפרסום. ' +
-          '<a href="/privacy/">פרטים נוספים במדיניות הפרטיות</a></p>' +
+          '<p id="zbcText">אנחנו משתמשים בעוגיות הכרחיות כדי שהאתר יעבוד, ובאישורך גם בעוגיות מדידה ופרסום (כמו Meta Pixel) ' +
+          'שעוזרות לנו לשפר את האתר ולהציג פרסום רלוונטי. אפשר לשנות את הבחירה בכל עת דרך "הגדרות עוגיות" בתחתית העמוד. ' +
+          '<a href="/privacy/">למדיניות הפרטיות</a></p>' +
           '<div class="zbc-actions">' +
-            '<button type="button" class="zbc-yes" data-zbc="ok">הבנתי</button>' +
+            '<button type="button" class="zbc-yes" data-zbc="granted">אישור</button>' +
+            '<button type="button" class="zbc-no" data-zbc="denied">רק הכרחיות</button>' +
           "</div>" +
         "</div>" +
       "</div>";
     el.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-zbc]");
-      if (b) { write("seen"); hide(); }
+      if (b) choose(b.getAttribute("data-zbc"));
     });
     document.body.appendChild(el);
     return el;
@@ -94,7 +121,25 @@
     setTimeout(function () { el.hidden = true; }, 380);
   }
 
-  function init() { if (read() !== "seen") show(); }
+  function choose(v) {
+    write(v);
+    hide();
+    if (v === "granted") runGranted();
+    else {
+      clearTrackingCookies();
+      if (window.fbq) location.reload(); // pixel was running this page view — reload so it stops
+    }
+  }
+
+  function init() {
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[data-cookie-settings]");
+      if (t) { e.preventDefault(); show(); }
+    });
+    var s = read();
+    if (s === "denied") clearTrackingCookies();
+    if (s !== "granted" && s !== "denied") show();
+  }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

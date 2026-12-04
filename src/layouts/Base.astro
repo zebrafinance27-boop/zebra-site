@@ -55,7 +55,7 @@ const siteSchema = {
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <!-- Cookie notice banner + Meta Pixel (public/consent.js) -->
+  <!-- Cookie consent + Meta Pixel: the pixel loads only after the visitor clicks "accept" (public/consent.js) -->
   <script is:inline src="/consent.js"></script>
   <script is:inline>
     window.zbConsent && zbConsent.onGrant(function () {

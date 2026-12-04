@@ -222,7 +222,8 @@ const fbc = () => getCookie("_fbc") || (ATTR.fbclid ? `fb.1.${ATTR.fbclid_ts}.${
    No amounts, lien status, balances or loan purpose are ever included. */
 const Track = {
   log: [],
-  // Pixel is loaded through public/consent.js (cookie notice banner).
+  // Pixel loads only after cookie consent (public/consent.js). Funnel events go to Meta only with that consent;
+  // the final Lead is sent server-side by submit-lead.mjs under the form's own consent checkbox.
   consented() { return !!(window.zbConsent && window.zbConsent.granted()); },
   init() {
     if (DEMO || !CONFIG.metaPixelId || !window.zbConsent) return;
@@ -521,6 +522,7 @@ function Disclosure() {
     <p className="mt-2.5 flex flex-wrap justify-center gap-x-3 gap-y-1">
       <a className="underline underline-offset-2 hover:text-ink" href=${CONFIG.privacyUrl} target="_blank" rel="noopener">מדיניות פרטיות</a>
       <a className="underline underline-offset-2 hover:text-ink" href=${CONFIG.accessibilityUrl} target="_blank" rel="noopener">הצהרת נגישות</a>
+      <a className="underline underline-offset-2 hover:text-ink" href="#" data-cookie-settings>הגדרות עוגיות</a>
       <span>© ${NOW_YEAR} זברה</span>
     </p>
   </footer>`;
@@ -782,7 +784,7 @@ function StepDetails({ s, set, submit, submitting }) {
       <input id="consentIn" type="checkbox" checked=${s.consent} onChange=${(e) => set({ consent: e.target.checked })}
         className="mt-0.5 w-5 h-5 shrink-0 accent-[#5FA833] cursor-pointer" />
       <span className="text-[13px] leading-relaxed text-ink-700">
-        אני מאשר/ת לזברה לשמור ולהעביר את הפרטים שמסרתי לצורך בדיקת הבקשה, התאמת פתרון מימון ויצירת קשר עמי בטלפון, ב-SMS, בוואטסאפ או במייל, בהתאם ל<a href=${CONFIG.privacyUrl} target="_blank" rel="noopener" className="underline underline-offset-2 font-semibold text-ink">מדיניות הפרטיות</a>.
+        אני מאשר/ת לזברה לשמור ולהעביר את הפרטים שמסרתי לצורך בדיקת הבקשה, התאמת פתרון מימון ויצירת קשר עמי בטלפון, ב-SMS, בוואטסאפ או במייל, וכן להעביר את פרטי הקשר בצורה מוצפנת ל-Meta (פייסבוק) לצורך מדידת הפרסום ושיפורו, בהתאם ל<a href=${CONFIG.privacyUrl} target="_blank" rel="noopener" className="underline underline-offset-2 font-semibold text-ink">מדיניות הפרטיות</a>.
       </span>
     </label>
     ${show("consent") && html`<p role="alert" className="text-[13px] text-red-600 mt-1.5">${errs.consent}</p>`}
@@ -1149,7 +1151,7 @@ function buildPayload(s, eventId) {
     estimate_basis: basis,
     submitted_at: new Date().toISOString(),
     consent: !!s.consent,
-    consent_text: "אישור העברת פרטים לצורך בדיקת הבקשה ויצירת קשר, בהתאם למדיניות הפרטיות",
+    consent_text: "אישור העברת פרטים לצורך בדיקת הבקשה ויצירת קשר, וכן העברת פרטי קשר מוצפנים ל-Meta לצורך מדידת הפרסום, בהתאם למדיניות הפרטיות",
     utm_source: ATTR.utm_source || "",
     utm_medium: ATTR.utm_medium || "",
     utm_campaign: ATTR.utm_campaign || "",

@@ -136,6 +136,7 @@ export default async (req) => {
     utm_source: str(b.utm_source), utm_medium: str(b.utm_medium), utm_campaign: str(b.utm_campaign),
     utm_content: str(b.utm_content), utm_term: str(b.utm_term), fbclid: str(b.fbclid, 300),
     landing_page: str(b.landing_page, 500), referrer: str(b.referrer, 500),
+    entry: str(b.entry, 200), entry_t: str(b.entry_t, 120),
     source: "car_equity_check",
     // Browser identifiers for the worker's lead-quality report to Meta (green/orange/red → Qualified/Disqualified),
     // so Meta can match that later event to this visitor's ad click. Same values the CAPI Lead below uses.

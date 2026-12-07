@@ -20,6 +20,16 @@
 })();
 /* Where the visitor came from outside the site (Google, ChatGPT…), kept 7 days (localStorage "zb_ref_v1"),
    so a lead sent after moving between pages still says where the visit started. Read by the forms and /check. */
+/* The page the visit started on (Dec 7) – kept 7 days (localStorage "zb_entry_v1"): a page opened from outside
+   the site (Google, ChatGPT, a link sent in WhatsApp, typed in…) starts a visit. Read by the forms and /check. */
+(function () {
+  try {
+    var r = document.referrer || "", h0 = "";
+    try { h0 = r ? new URL(r).hostname.toLowerCase() : ""; } catch (e) {}
+    if (!h0 || (h0 !== location.hostname && !/(^|\.)zebra-finance\.co\.il$/.test(h0)))
+      localStorage.setItem("zb_entry_v1", JSON.stringify({ ts: Date.now(), path: location.pathname.slice(0, 200), title: (document.title || "").slice(0, 120) }));
+  } catch (e) {}
+})();
 (function () {
   try {
     var r = document.referrer || "";
@@ -63,6 +73,10 @@ const tracking = (function(){
     const u = new URL(location.href);
     KEYS.forEach(k=>{ if(t[k] && !u.searchParams.get(k)) u.searchParams.set(k, t[k]); });
     if (t.referrer) u.searchParams.set("ref", t.referrer);
+    // the page the visit started on (kept when the visit started, or this one)
+    const en = recent("zb_entry_v1") || {};
+    const ep = en.path || location.pathname, et = en.path ? en.title || "" : document.title || "";
+    u.searchParams.set("entry", ep); if (et) u.searchParams.set("entry_t", et.slice(0, 120));
     t.landing_page = u.toString().slice(0, 1000);
   } catch (e) { t.landing_page = location.href; }
   return t;

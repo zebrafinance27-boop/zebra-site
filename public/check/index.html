@@ -201,6 +201,17 @@ const ATTR = (() => {
     }
   } catch (e) {}
   if (!a.fbclid_ts && a.fbclid) a.fbclid_ts = Date.now();
+  // the page the visit started on (Dec 7): opened from outside the site → this page; else the one the
+  // site's pages kept (localStorage "zb_entry_v1", 7 days)
+  try {
+    const r = document.referrer || "";
+    const rh = r ? new URL(r).hostname : "";
+    const external = !rh || (rh !== location.hostname && !/(^|\.)zebra-finance\.co\.il$/.test(rh));
+    let en = null;
+    if (external) { en = { ts: Date.now(), path: location.pathname.slice(0, 200), title: (document.title || "").slice(0, 120) }; localStorage.setItem("zb_entry_v1", JSON.stringify(en)); }
+    else { const x = JSON.parse(localStorage.getItem("zb_entry_v1")); if (x && x.ts && x.path && Date.now() - x.ts < 7 * 864e5) en = x; }
+    if (en) { a.entry = en.path; a.entry_t = en.title || ""; }
+  } catch (e) {}
   ss.set("zb_attr", JSON.stringify(a));
   if (keys.some((k) => a[k])) { try { localStorage.setItem(LKEY, JSON.stringify({ ts: hasFresh || !storedTs ? Date.now() : storedTs, a })); } catch (e) {} }
   return a;
@@ -1160,6 +1171,7 @@ function buildPayload(s, eventId) {
     fbclid: ATTR.fbclid || "",
     landing_page: ATTR.landing_page,
     referrer: ATTR.referrer,
+    entry: ATTR.entry || "", entry_t: ATTR.entry_t || "",
     // for Meta CAPI dedup — used server-side only, not forwarded as financial data
     meta: { event_id: eventId, fbp: getCookie("_fbp"), fbc: fbc(), event_source_url: location.href },
     company: s.company, // honeypot

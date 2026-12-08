@@ -8,6 +8,8 @@ const blog = defineCollection({
     seoTitle: z.string().optional(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    // תאריך עדכון אחרון (לא חובה). אם קיים, מוצג במקום תאריך הפרסום
+    updatedDate: z.coerce.date().optional(),
     // תמונה לכרטיס המאמר (לא חובה)
     cover: z.string().optional(),
     // באילו עמודי הלוואה המאמר יופיע. אפשר כמה:

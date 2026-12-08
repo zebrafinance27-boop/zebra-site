@@ -1,0 +1,23 @@
+---
+// תיבת "על הכותב" בסוף כל מאמר בבלוג (משותפת לכל המאמרים)
+---
+<aside class="author-box" aria-labelledby="author-box-title">
+  <h2 id="author-box-title">על הכותב</h2>
+  <p>שי נפתלי הוא המייסד של זברה, חברת תיווך וייעוץ הלוואות מחיפה. החברה מלווה לקוחות פרטיים ובעלי עסקים מול כ-30 גופי מימון, כולל לקוחות שהבנק סירב להם, ובודקת לכל לקוח איזה מסלול מתאים לו: הלוואה בשעבוד רכב, הלוואה לכל מטרה, הלוואה לעסק או הלוואה כנגד נכס. המאמרים באתר נכתבים מתוך תיקים אמיתיים שעוברים אצלנו, ונבדקים מול הנתונים העדכניים של גופי המימון.</p>
+  <a href="/about/">עוד על זברה <span aria-hidden="true">←</span></a>
+</aside>
+
+<style>
+  .author-box {
+    max-width: 760px; margin: 40px auto 0;
+    background: var(--tint); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 26px;
+  }
+  .author-box h2 { font-size: 1.15rem; font-weight: 800; color: var(--green-darker); margin: 0 0 8px; }
+  .author-box p { font-size: 1rem; color: #33403a; line-height: 1.75; margin: 0 0 12px; }
+  .author-box a { color: var(--green-deep); font-weight: 600; text-decoration: none; }
+  .author-box a:hover { color: var(--green-darker); text-decoration: underline; }
+  @media (max-width: 600px) {
+    .author-box { padding: 18px 18px; border-radius: 14px; }
+  }
+</style>

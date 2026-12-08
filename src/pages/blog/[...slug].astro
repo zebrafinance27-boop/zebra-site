@@ -15,10 +15,10 @@ const { Content } = await post.render();
 const pageUrl = new URL(`/blog/${post.slug}/`, Astro.site).toString();
 // car articles point readers to the digital car-equity check (/check/)
 const isCar = (post.data.categories || []).includes("car");
-// שורת כותב: תאריך בפורמט 7.12.2026 (לפי UTC, כמו התאריך שנכתב ב-frontmatter)
+// שורת תאריך מתחת לכותרת: פורמט 7.12.2026 (לפי UTC, כמו התאריך שנכתב ב-frontmatter)
 const dmy = (d) => `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${d.getUTCFullYear()}`;
 const updated = post.data.updatedDate;
-const byline = `נכתב על ידי שי נפתלי, מייסד זברה | ${updated ? `עודכן לאחרונה: ${dmy(updated)}` : `פורסם: ${dmy(post.data.pubDate)}`}`;
+const byline = updated ? `עודכן לאחרונה: ${dmy(updated)}` : `פורסם: ${dmy(post.data.pubDate)}`;
 
 const articleSchema = {
   "@context": "https://schema.org",
@@ -95,8 +95,8 @@ const faqSchema = faqs.length && {
   .article-body > p:first-child { font-size: 1.2rem; color: var(--ink); }
   .article-body h2 { scroll-margin-top: 90px; }
 
-  /* שורת כותב מתחת לכותרת */
-  .article-head .article-byline { margin-top: 12px; font-size: .95rem; color: var(--muted); }
+  /* שורת תאריך מתחת לכותרת, בצד שמאל */
+  .article-head .article-byline { margin-top: 12px; font-size: .95rem; color: var(--muted); text-align: left; }
 
   /* קופסת דוגמה / תרחיש להמחשה */
   .article-body .ex-box {

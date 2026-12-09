@@ -1,0 +1,16 @@
+---
+import Cover from "./Cover.astro";
+import { fmtDate } from "../../lib/editorial.js";
+const { item, eager = false, reveal = true } = Astro.props;
+const search = `${item.title} ${item.text} ${item.tag ?? ""}`.toLowerCase();
+---
+<article class:list={["ed-card", reveal && "ed-reveal"]} data-cats={item.cats.join(" ")} data-search={search}>
+  <div class="ed-media"><Cover cover={item.cover} art={item.art} label={item.tag} eager={eager} /></div>
+  {item.tag && <span class="ed-tag">{item.tag}</span>}
+  <h3><a class="ed-link" href={item.href}>{item.title}</a></h3>
+  <p>{item.text}</p>
+  <div class="ed-meta">
+    <time datetime={item.date.toISOString().slice(0, 10)}>{fmtDate(item.date)}</time><i aria-hidden="true"></i><span>{item.minutes} דק׳ קריאה</span>
+  </div>
+  <span class="ed-more" aria-hidden="true">{item.more} <span class="ed-arr">←</span></span>
+</article>

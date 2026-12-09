@@ -69,8 +69,9 @@ export default async (req) => {
   let b; try { b = JSON.parse(raw); } catch { return json(400, { ok: false, error: "bad_json" }, origin); }
 
   const leadId = str(b.lead_id, 64);
-  // Honeypot: bots fill the hidden "company" field. Pretend success, forward nothing.
-  if (str(b.company)) return json(200, { ok: true, ref: ref(leadId || "000000") }, origin);
+  // Honeypot: bots fill the hidden field. Dec 9: a phone's autofill can fill it too (a real lead was lost),
+  // so it only drops a submission that ALSO fails validation; a valid lead is forwarded anyway (logged).
+  const trapped = Boolean(str(b.company));
 
   // ---- validation (server is the source of truth) ----
   const errors = [];
@@ -99,7 +100,9 @@ export default async (req) => {
   // no room for the minimum loan (≈100% financed) — the page ends the funnel before this, keep in sync with CONFIG.minLoan
   else if (value < MIN_LOAN || (balance != null && value - balance < MIN_LOAN)) errors.push("not_eligible");
   if (b.consent !== true) errors.push("consent");
+  if (errors.length && trapped) return json(200, { ok: true, ref: ref(leadId || "000000") }, origin); // a bot: pretend success
   if (errors.length) return json(422, { ok: false, error: "validation", fields: errors }, origin);
+  if (trapped) console.warn("honeypot filled on a valid lead (autofill?) – forwarded", leadId);
 
   // Recompute the estimate server-side — never trust the browser's number.
   let equity = null, basis = "incomplete";

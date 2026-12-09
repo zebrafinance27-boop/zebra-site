@@ -70,7 +70,7 @@
         <div class="ps-in"><label for="psPhone">טלפון נייד</label><input id="psPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" /></div>
         <div class="ps-in"><label for="psEmail">מייל</label><input id="psEmail" type="email" autocomplete="email" dir="ltr" /></div>
       </div>
-      <input class="ps-hp" id="psCompany" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input class="ps-hp" id="psTrapX" name="zb_trap_x" tabindex="-1" autocomplete="off" data-lpignore="true" data-form-type="other" aria-hidden="true" />
       <label class="ps-consent"><input type="checkbox" id="psConsent" /><span>אני מאשר/ת לזברה לשמור ולהעביר את הפרטים לצורך בדיקת הבקשה ויצירת קשר בטלפון, ב-SMS, בוואטסאפ או במייל, וכן להעביר את פרטי הקשר בצורה מוצפנת ל-Meta (פייסבוק) לצורך מדידת הפרסום ושיפורו, בהתאם ל<a href="/privacy/" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
       <p class="ps-err" id="psErr" role="alert"></p>
       <button type="submit" class="ps-cta ps-send" id="psSend">שליחה</button>
@@ -184,7 +184,7 @@
       utm_content: at.utm_content, utm_term: at.utm_term, fbclid: at.fbclid,
       landing_page: at.landing_page, referrer: at.referrer,
       meta: { event_id: eventId, fbp: cookie("_fbp"), fbc: cookie("_fbc"), event_source_url: location.href },
-      company: $("psCompany").value,
+      company: $("psTrapX").value,
     };
     sending = true; $("psSend").disabled = true; $("psSend").textContent = "שולחים…";
     try {

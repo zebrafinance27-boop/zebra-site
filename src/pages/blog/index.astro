@@ -1,146 +1,109 @@
 ---
 import Base from "../../layouts/Base.astro";
 import LeadForm from "../../components/LeadForm.astro";
-import { getCollection } from "astro:content";
+import ArticleCard from "../../components/editorial/ArticleCard.astro";
+import Cover from "../../components/editorial/Cover.astro";
 import { BLOG_CATEGORIES } from "../../data/blogCategories.js";
+import { getEditorialItems, fmtDate } from "../../lib/editorial.js";
+import "../../styles/editorial.css";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-const fmt = (d) => d.toLocaleDateString("he-IL", { year: "numeric", month: "long", day: "numeric" });
+const items = await getEditorialItems();
+// מאמר מרכזי: נקבע ב-src/data/articleArt.js (FEATURED_SLUG). אם לא קיים, הראשון ברשימה לא מוצג כמרכזי.
+const featured = items.find((i) => i.featured);
+const rest = items.filter((i) => i !== featured);
 // רק קטגוריות שיש בהן מאמרים מקבלות כפתור סינון
-const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => posts.some((p) => p.data.categories.includes(c)));
-// מדריכים (src/pages/guide/*.md) משתלבים ברשת המאמרים לפי התאריך, עם תג "מדריך"
-const guides = Object.values(import.meta.glob("../guide/*.md", { eager: true }))
-  .map((g) => g.frontmatter)
-  .filter((f) => f && f.slug)
-  .map((f) => ({
-    href: `/guide/${f.slug}/`,
-    title: f.breadcrumb,
-    text: f.description,
-    date: new Date(f.updatedDate || f.pubDate),
-    tag: "מדריך",
-    cats: [],
-    more: "לקריאת המדריך",
-  }));
-const items = [
-  ...guides,
-  ...posts.map((post) => ({
-    href: `/blog/${post.slug}/`,
-    title: post.data.title,
-    text: post.data.excerpt || post.data.description,
-    date: post.data.pubDate,
-    tag: post.data.categories[0] && BLOG_CATEGORIES[post.data.categories[0]].label,
-    cats: post.data.categories,
-    more: "לקריאת המאמר",
-  })),
-].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.cats.includes(c)));
 ---
 <Base
   title="מאמרים ומדריכים על הלוואות ומימון | זברה"
   description="מאמרים, מדריכים וטיפים על הלוואות, מימון, איחוד הלוואות והלוואה כנגד רכב, מהצוות של זברה."
   mobileTab={false}
 >
-  <section class="page-hero">
+  <script is:inline slot="head">document.documentElement.classList.add("js")</script>
+
+  <section class="ed-hero">
     <div class="wrap">
+      <div class="ed-stripes" aria-hidden="true"></div>
+      <p class="ed-kicker">הצד החכם של הכסף.</p>
       <h1>מאמרים ומדריכים</h1>
-      <p>כל מה שכדאי לדעת לפני שלוקחים הלוואה, בשפה פשוטה, מהצוות של זברה.</p>
+      <p class="ed-sub">ידע, מדריכים ותובנות שיעזרו לכם להבין טוב יותר את עולם האשראי, בשפה פשוטה, מהצוות של זברה.</p>
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" style="padding-top:0">
     <div class="wrap">
-      {posts.length === 0 ? (
-        <p style="text-align:center;color:var(--muted)">בקרוב יעלו כאן מאמרים חדשים.</p>
-      ) : (
-        <>
+      {featured && (
+        <article class="ed-feature">
+          <div class="ed-media"><Cover cover={featured.cover} art={featured.art} label="מדריך נבחר" eager sizes="(max-width: 760px) 92vw, 640px" /></div>
+          <div class="ed-body">
+            <span class="ed-tag">מדריך נבחר</span>
+            <h2><a class="ed-link" href={featured.href}>{featured.title}</a></h2>
+            <p>{featured.text}</p>
+            <div class="ed-meta" style="margin:16px 0 18px"><time datetime={featured.date.toISOString().slice(0, 10)}>{fmtDate(featured.date)}</time><i aria-hidden="true"></i><span>{featured.minutes} דק׳ קריאה</span></div>
+            <span class="ed-more" aria-hidden="true">{featured.more} <span class="ed-arr">←</span></span>
+          </div>
+        </article>
+      )}
+
+      <div class="ed-tools">
         {usedCats.length > 1 && (
-          <div class="cat-filter" role="group" aria-label="סינון לפי נושא">
-            <button type="button" class="cat-chip on" data-cat="" aria-pressed="true">כל המאמרים</button>
-            {usedCats.map((c) => (
-              <button type="button" class="cat-chip" data-cat={c} aria-pressed="false">{BLOG_CATEGORIES[c].label}</button>
-            ))}
+          <div class="ed-chips" role="group" aria-label="סינון לפי נושא">
+            <button type="button" class="ed-chip" data-cat="" aria-pressed="true">הכל</button>
+            {usedCats.map((c) => <button type="button" class="ed-chip" data-cat={c} aria-pressed="false">{BLOG_CATEGORIES[c].label}</button>)}
           </div>
         )}
-        <div class="post-grid">
-          {items.map((it) => (
-            <a class="post-card" href={it.href} data-cats={it.cats.join(" ")}>
-              <div class="pc-body">
-                <div class="pc-meta">
-                  {it.tag && <span class="pc-tag">{it.tag}</span>}
-                  <span class="pc-date">{fmt(it.date)}</span>
-                </div>
-                <h3>{it.title}</h3>
-                <p>{it.text}</p>
-                <span class="pc-more">{it.more} <span aria-hidden="true">←</span></span>
-              </div>
-            </a>
-          ))}
-        </div>
-        </>
-      )}
+        <label class="ed-search">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">חיפוש במאמרים</span>
+          <input type="search" id="ed-q" placeholder="חיפוש לפי נושא או מילה" autocomplete="off" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </label>
+      </div>
+      <p class="ed-count" id="ed-count" aria-live="polite"></p>
+
+      <div class="ed-grid" id="ed-grid">
+        {rest.map((it, i) => <ArticleCard item={it} eager={i < 2} />)}
+      </div>
+      <p class="ed-none" id="ed-none" hidden>לא נמצאו מאמרים שמתאימים לחיפוש. נסו מילה אחרת או נקו את הסינון.</p>
     </div>
   </section>
 
   <LeadForm />
 </Base>
 
-<style>
-  .cat-filter { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 26px; }
-  .cat-chip {
-    font-family: inherit; font-weight: 600; font-size: .95rem; cursor: pointer;
-    background: var(--paper); color: var(--green-darker); border: 1.6px solid #d7e3c8;
-    border-radius: 999px; padding: 8px 18px; transition: background .15s, border-color .15s, color .15s;
-  }
-  .cat-chip:hover { border-color: var(--green); }
-  .cat-chip.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
-  .cat-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-  .post-card[hidden] { display: none; }
-
-  /* כרטיסי מאמר: טקסט בלבד, גובה אחיד */
-  .post-grid { align-items: stretch; grid-template-columns: repeat(2, 1fr); max-width: 980px; margin-inline: auto; }
-  @media (max-width: 760px) { .post-grid { grid-template-columns: 1fr; } }
-  .post-grid .post-card { border-top: 4px solid var(--green); border-radius: 18px; }
-  .post-grid .post-card .pc-body { padding: 22px 24px 20px; gap: 10px; }
-  .post-grid .pc-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .post-grid .pc-tag { background: var(--tint); color: var(--green-darker); border-radius: 999px; padding: 3px 12px; font-size: .82rem; font-weight: 600; }
-  .post-grid .post-card h3 { font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
-  .post-grid .post-card p {
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-    line-height: 1.65;
-  }
-  .post-grid .post-card .pc-more { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
-  @media (max-width: 600px) {
-    .post-grid .post-card .pc-body { padding: 18px 18px 16px; }
-    .post-grid .post-card h3 { font-size: 1.1rem; }
-  }
-</style>
-
 <script>
-  // סינון מאמרים לפי נושא. עובד גם מקישור עם ?cat=car
-  const chips = document.querySelectorAll(".cat-chip");
-  const cards = document.querySelectorAll(".post-card[data-cats]");
-  const apply = (cat) => {
-    chips.forEach((b) => {
-      const on = b.dataset.cat === cat;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
+  // סינון לפי נושא + חיפוש חופשי. עובד גם מקישור עם ?cat=car
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".ed-chip")];
+  const cards = [...document.querySelectorAll<HTMLElement>("#ed-grid .ed-card")];
+  const q = document.getElementById("ed-q") as HTMLInputElement;
+  const count = document.getElementById("ed-count")!;
+  const none = document.getElementById("ed-none")!;
+  let cat = "";
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
     cards.forEach((c) => {
-      c.hidden = !!cat && !c.dataset.cats.split(" ").includes(cat);
+      const okCat = !cat || (c.dataset.cats || "").split(" ").includes(cat);
+      const okQ = !term || (c.dataset.search || "").includes(term);
+      c.hidden = !(okCat && okQ);
+      if (!c.hidden) { shown++; c.classList.add("in"); }
     });
+    chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === cat)));
+    none.hidden = shown > 0;
+    count.textContent = cat || term ? `${shown} מאמרים` : "";
   };
-  if (chips.length) {
-    chips.forEach((b) =>
-      b.addEventListener("click", () => {
-        const cat = b.dataset.cat;
-        apply(cat);
-        const url = new URL(location.href);
-        if (cat) url.searchParams.set("cat", cat); else url.searchParams.delete("cat");
-        history.replaceState(null, "", url);
-      })
-    );
-    const start = new URLSearchParams(location.search).get("cat") || "";
-    if ([...chips].some((b) => b.dataset.cat === start)) apply(start);
-  }
+  chips.forEach((b) => b.addEventListener("click", () => {
+    cat = b.dataset.cat || "";
+    const url = new URL(location.href);
+    cat ? url.searchParams.set("cat", cat) : url.searchParams.delete("cat");
+    history.replaceState(null, "", url);
+    apply();
+  }));
+  q.addEventListener("input", apply);
+  const start = new URLSearchParams(location.search).get("cat") || "";
+  if (chips.some((b) => b.dataset.cat === start)) cat = start;
+  apply();
+
+  // הופעה עדינה בגלילה
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  cards.forEach((c) => io.observe(c));
 </script>

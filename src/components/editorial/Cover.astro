@@ -1,0 +1,24 @@
+---
+// תמונת שער: תמונה מותאמת (webp, srcset, מידות מפורשות) או מסגרת מותגית שקטה כשאין עדיין תמונה.
+import { Image } from "astro:assets";
+const { cover, art, label = "", sizes = "(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 380px", eager = false } = Astro.props;
+---
+{cover ? (
+  <Image
+    src={cover}
+    alt={art?.alt ?? ""}
+    widths={[480, 800, 1200, 1600]}
+    sizes={sizes}
+    format="webp"
+    quality={78}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : "auto"}
+    decoding={eager ? "sync" : "async"}
+    style={`object-position:${art?.focus ?? "50% 50%"}`}
+    class="ed-img"
+  />
+) : (
+  <div class="ed-empty" aria-hidden="true">
+    <span class="ed-empty-label">{label}</span>
+  </div>
+)}

@@ -1,0 +1,145 @@
+/* ZEBRA EDITORIAL: עיצוב אזור המאמרים בלבד. נטען רק מעמודי הבלוג והמאמר. כל המחלקות עם קידומת ed- */
+
+/* ---------- מוטיב הפסים (אלמנט מותגי, מאופק) ---------- */
+.ed-stripes {
+  height: 6px; border-radius: 3px; width: 72px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 6px, #fff 6px 12px);
+  border: 1px solid var(--ink);
+}
+
+/* ---------- פתיחה ---------- */
+.ed-hero { padding: clamp(34px, 6vw, 64px) 0 clamp(18px, 3vw, 30px); }
+.ed-hero .ed-stripes { margin-bottom: 20px; }
+.ed-kicker { font-weight: 800; color: var(--green-darker); font-size: clamp(1.05rem, 2vw, 1.25rem); letter-spacing: -.005em; margin-bottom: 6px; }
+.ed-hero h1 { font-size: clamp(2.3rem, 6.2vw, 4.2rem); font-weight: 900; line-height: 1.04; max-width: 16ch; }
+.ed-hero p.ed-sub { margin-top: 16px; font-size: clamp(1.05rem, 1.8vw, 1.22rem); color: var(--muted); max-width: 52ch; }
+
+/* ---------- מאמר מרכזי ---------- */
+.ed-feature {
+  display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(20px, 4vw, 52px); align-items: center;
+  background: var(--ink); color: #fff; border-radius: 28px; overflow: hidden; margin: 8px 0 clamp(36px, 6vw, 64px);
+}
+.ed-feature .ed-media { aspect-ratio: auto; align-self: stretch; min-height: 320px; border-radius: 0; }
+.ed-feature .ed-media > * { position: absolute; inset: 0; }
+.ed-feature .ed-body { padding: clamp(22px, 4vw, 48px); padding-inline-start: 0; }
+.ed-feature .ed-tag { color: #cfe8b9; }
+.ed-feature h2 { font-size: clamp(1.5rem, 3.2vw, 2.4rem); font-weight: 900; line-height: 1.15; margin: 10px 0 14px; }
+.ed-feature p { color: #c9d1cc; font-size: 1.06rem; line-height: 1.7; }
+.ed-feature .ed-meta { color: #9aa6a0; }
+.ed-feature .ed-more { color: #fff; }
+.ed-feature .ed-link::after { content: ""; position: absolute; inset: 0; }
+.ed-feature:focus-within { outline: 3px solid var(--green); outline-offset: 3px; }
+
+/* ---------- כלי סינון וחיפוש ---------- */
+.ed-tools { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.ed-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-chip {
+  font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; min-height: 44px;
+  background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 18px;
+  transition: background .18s, color .18s, border-color .18s;
+}
+.ed-chip:hover { background: #fff; }
+.ed-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.ed-chip:focus-visible, .ed-search input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.ed-search { position: relative; flex: 1 1 240px; max-width: 340px; }
+.ed-search input {
+  width: 100%; font: inherit; min-height: 44px; border: 1.5px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 8px 44px 8px 18px; color: var(--ink);
+}
+.ed-search svg { position: absolute; inset-inline-start: auto; right: 16px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; pointer-events: none; }
+.ed-count { font-size: .92rem; color: var(--muted); margin-bottom: 18px; min-height: 1.4em; }
+.ed-none { text-align: center; padding: 48px 0; color: var(--muted); }
+
+/* ---------- רשת כרטיסים: קצב מגזיני 6/6 ואז 4/4/4 ---------- */
+.ed-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(22px, 3vw, 38px) clamp(18px, 2.4vw, 30px); }
+.ed-card { grid-column: span 4; position: relative; display: flex; flex-direction: column; gap: 14px; }
+.ed-grid > .ed-card:nth-child(5n+1), .ed-grid > .ed-card:nth-child(5n+2) { grid-column: span 6; }
+.ed-card[hidden] { display: none; }
+@media (max-width: 1000px) { .ed-card, .ed-grid > .ed-card:nth-child(n) { grid-column: span 6; } }
+@media (max-width: 640px) { .ed-card, .ed-grid > .ed-card:nth-child(n) { grid-column: 1 / -1; } }
+
+.ed-media { position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 16 / 10; background: #e9e8df; }
+.ed-media .ed-img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.ed-card:hover .ed-img { transform: scale(1.035); }
+.ed-card { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.ed-card:hover { transform: translateY(-3px); }
+.ed-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(20,24,27,.08); pointer-events: none; }
+
+/* מסגרת מותגית כשאין עדיין תמונה: פסים מאופקים, לא תחליף לתמונה */
+.ed-empty {
+  width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 16px 18px;
+  background:
+    linear-gradient(180deg, rgba(246,245,239,0) 40%, rgba(246,245,239,.92)),
+    repeating-linear-gradient(115deg, #e6e5dc 0 14px, #f1f0e8 14px 28px);
+}
+.ed-empty-label { font-size: .8rem; font-weight: 700; color: var(--green-darker); }
+
+.ed-tag { font-size: .82rem; font-weight: 700; color: var(--green-darker); }
+.ed-card h3 { font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 800; line-height: 1.3; letter-spacing: -.005em; }
+.ed-card p { color: var(--muted); line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ed-meta { display: flex; gap: 8px; align-items: center; font-size: .85rem; color: var(--muted); }
+.ed-meta i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+.ed-more { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; font-size: .95rem; color: var(--green-darker); margin-top: auto; }
+.ed-more .ed-arr { transition: transform .2s; }
+.ed-card:hover .ed-arr, .ed-feature:hover .ed-arr { transform: translateX(-4px); }
+/* כל הכרטיס לחיץ, עם קישור אחד נגיש בתוכו */
+.ed-link { color: inherit; }
+.ed-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.ed-card:focus-within { outline: 3px solid var(--green); outline-offset: 6px; border-radius: 20px; }
+.ed-link:focus-visible { outline: none; }
+
+/* הופעה עדינה בגלילה. בלי JS הכול גלוי */
+.js .ed-reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.js .ed-reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 760px) {
+  .ed-feature { grid-template-columns: 1fr; border-radius: 22px; }
+  .ed-feature .ed-body { padding: 4px 20px 24px; padding-inline-start: 20px; }
+  .ed-feature .ed-media { min-height: 0; aspect-ratio: 16 / 10; }
+  .ed-search { max-width: none; flex-basis: 100%; }
+  .ed-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4vw; padding-inline: 4vw; scrollbar-width: none; width: calc(100% + 8vw); }
+  .ed-chip { flex: none; }
+}
+
+/* ---------- עמוד מאמר ---------- */
+.ed-progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 60; background: transparent; pointer-events: none; }
+.ed-progress i { display: block; height: 100%; width: 100%; background: var(--green); transform-origin: right; transform: scaleX(0); }
+.ed-art-head { padding-top: clamp(20px, 4vw, 44px); max-width: 880px; margin-inline: auto; }
+.ed-back { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; color: var(--muted); font-size: .95rem; min-height: 44px; }
+.ed-back:hover { color: var(--ink); }
+.ed-art-head .ed-tag { display: inline-block; margin-top: 10px; }
+.ed-art-head h1 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); font-weight: 900; line-height: 1.13; margin: 8px 0 16px; }
+.ed-art-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; }
+.ed-art-meta i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+.ed-art-cover { margin: clamp(20px, 3.4vw, 34px) auto 0; max-width: 1080px; }
+.ed-art-cover .ed-media { border-radius: 26px; aspect-ratio: 16 / 9; }
+.ed-art-layout { max-width: 880px; margin: clamp(26px, 4vw, 44px) auto 0; }
+.ed-toc { border-inline-start: 3px solid var(--green); padding: 4px 18px; margin: 0 0 30px; background: #fff; border-radius: 4px 14px 14px 4px; }
+.ed-toc summary { cursor: pointer; font-weight: 800; padding: 12px 0; min-height: 44px; list-style: none; }
+.ed-toc summary::-webkit-details-marker { display: none; }
+.ed-toc summary::after { content: "+"; float: left; font-weight: 600; }
+.ed-toc[open] summary::after { content: "−"; }
+.ed-toc ol { list-style: none; counter-reset: t; display: flex; flex-direction: column; gap: 2px; padding: 0 0 12px; }
+.ed-toc li { counter-increment: t; }
+.ed-toc li::before { display: none; }
+.ed-toc a { display: block; padding: 7px 0; color: var(--ink); font-weight: 500; line-height: 1.45; }
+.ed-toc a:hover { color: var(--green-deep); text-decoration: underline; text-underline-offset: 4px; }
+.ed-share { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 34px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.ed-share b { font-weight: 700; margin-inline-end: 4px; }
+.ed-share a, .ed-share button {
+  font: inherit; font-weight: 600; font-size: .92rem; min-height: 44px; padding: 8px 16px; cursor: pointer;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); display: inline-flex; align-items: center;
+}
+.ed-share a:hover, .ed-share button:hover { background: var(--ink); color: #fff; }
+.ed-share :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.ed-related { margin-top: clamp(40px, 6vw, 72px); padding: clamp(28px, 5vw, 56px) 0; border-top: 1px solid var(--line); }
+.ed-related h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 900; margin-bottom: 22px; }
+.ed-related .ed-grid .ed-card, .ed-related .ed-grid > .ed-card:nth-child(n) { grid-column: span 4; }
+@media (max-width: 900px) { .ed-related .ed-grid .ed-card, .ed-related .ed-grid > .ed-card:nth-child(n) { grid-column: 1 / -1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-card, .ed-card:hover { transform: none; transition: none; }
+  .ed-media .ed-img, .ed-card:hover .ed-img { transform: none; transition: none; }
+  .js .ed-reveal { opacity: 1; transform: none; transition: none; }
+  .ed-more .ed-arr, .ed-card:hover .ed-arr { transition: none; transform: none; }
+}

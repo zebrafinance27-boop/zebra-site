@@ -4,6 +4,12 @@ import LeadForm from "../../components/LeadForm.astro";
 import CheckPromo from "../../components/CheckPromo.astro";
 import AuthorBox from "../../components/AuthorBox.astro";
 import { getCollection } from "astro:content";
+import Cover from "../../components/editorial/Cover.astro";
+import ArticleCard from "../../components/editorial/ArticleCard.astro";
+import { BLOG_CATEGORIES } from "../../data/blogCategories.js";
+import { ART } from "../../data/articleArt.js";
+import { getEditorialItems, coverFor, readMinutes } from "../../lib/editorial.js";
+import "../../styles/editorial.css";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
@@ -11,7 +17,17 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await post.render();
+const { Content, headings } = await post.render();
+const art = ART[post.slug] || null;
+const cover = coverFor(post.slug);
+const minutes = readMinutes(post.body);
+const toc = headings.filter((h) => h.depth === 2);
+const catLabel = post.data.categories[0] && BLOG_CATEGORIES[post.data.categories[0]].label;
+// מאמרים קשורים: אותה קטגוריה קודם, ואז החדשים ביותר
+const all = (await getEditorialItems()).filter((i) => i.slug !== post.slug);
+const related = [...all.filter((i) => i.cats.some((c) => post.data.categories.includes(c))), ...all].filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+const shareUrl = encodeURIComponent(new URL(`/blog/${post.slug}/`, Astro.site).toString());
+const shareText = encodeURIComponent(post.data.title);
 const pageUrl = new URL(`/blog/${post.slug}/`, Astro.site).toString();
 // car articles point readers to the digital car-equity check (/check/)
 const isCar = (post.data.categories || []).includes("car");
@@ -70,22 +86,50 @@ const faqSchema = faqs.length && {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} />
   {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />}
 
+  <div class="ed-progress" aria-hidden="true"><i id="ed-bar"></i></div>
+  <script is:inline slot="head">document.documentElement.classList.add("js")</script>
+
   <article class="block">
     <div class="wrap">
-      <header class="article-head">
-        <a class="back-link" href="/blog/"><span aria-hidden="true">→</span> כל המאמרים</a>
+      <header class="ed-art-head">
+        <a class="ed-back" href="/blog/"><span aria-hidden="true">→</span> כל המאמרים</a>
+        {catLabel && <span class="ed-tag">{catLabel}</span>}
         <h1>{post.data.title}</h1>
-        <p class="article-byline">{byline}</p>
+        <div class="ed-art-meta"><span>{byline}</span><i aria-hidden="true"></i><span>{minutes} דק׳ קריאה</span></div>
       </header>
-      {post.data.cover && (
+      {cover ? (
+        <div class="ed-art-cover"><div class="ed-media"><Cover cover={cover} art={art} eager sizes="(max-width: 1100px) 94vw, 1080px" /></div></div>
+      ) : post.data.cover ? (
         <div class="article-cover"><img src={post.data.cover} alt={post.data.title} /></div>
-      )}
-      <div class="prose article-body">
-        <Content />
+      ) : null}
+      <div class="ed-art-layout">
+        {toc.length >= 4 && (
+          <details class="ed-toc">
+            <summary>במאמר הזה</summary>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </details>
+        )}
+        <div class="prose article-body">
+          <Content />
+        </div>
+        <div class="ed-share">
+          <b>שתפו:</b>
+          <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener">וואטסאפ</a>
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener">פייסבוק</a>
+          <button type="button" id="ed-copy" data-url={decodeURIComponent(shareUrl)}>העתקת קישור</button>
+        </div>
+        <AuthorBox />
       </div>
-      <AuthorBox />
     </div>
   </article>
+
+  <section class="ed-related" aria-labelledby="ed-rel-h">
+    <div class="wrap">
+      <h2 id="ed-rel-h">עוד לקריאה</h2>
+      <div class="ed-grid">{related.map((it) => <ArticleCard item={it} reveal={false} />)}</div>
+      <p style="margin-top:26px"><a class="ed-back" href="/blog/">לכל המאמרים <span aria-hidden="true">←</span></a></p>
+    </div>
+  </section>
 
   {isCar ? <CheckPromo /> : <LeadForm />}
 </Base>
@@ -156,3 +200,22 @@ const faqSchema = faqs.length && {
     .article-body .cta-btns a { width: 100%; }
   }
 </style>
+
+<script>
+  // אינדיקציית התקדמות קריאה + העתקת קישור
+  const bar = document.getElementById("ed-bar");
+  const body = document.querySelector(".article-body");
+  if (bar && body) {
+    const tick = () => {
+      const r = body.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      bar.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / Math.max(total, 1)))})`;
+    };
+    addEventListener("scroll", tick, { passive: true });
+    tick();
+  }
+  const copy = document.getElementById("ed-copy");
+  copy?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.url || location.href); copy.textContent = "הקישור הועתק"; setTimeout(() => (copy.textContent = "העתקת קישור"), 2000); } catch { /* no-op */ }
+  });
+</script>

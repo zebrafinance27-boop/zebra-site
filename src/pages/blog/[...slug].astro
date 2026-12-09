@@ -158,7 +158,11 @@ const faqSchema = faqs.length && {
     overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0 22px;
     border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
   }
-  .article-body table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 1rem; }
+  /* טבלאות מרקדאון לא עטופות ב-div: בטלפון הטבלה עצמה גוללת אופקית ולא מרחיבה את העמוד */
+  .article-body table { width: 100%; border-collapse: collapse; font-size: 1rem; margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; }
+  @media (max-width: 700px) {
+    .article-body table { display: block; width: max-content; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
   .article-body th, .article-body td { padding: 12px 16px; text-align: start; vertical-align: top; line-height: 1.55; }
   .article-body thead th { background: var(--green-deep); color: #fff; font-weight: 700; white-space: nowrap; }
   .article-body tbody tr + tr td { border-top: 1px solid var(--line); }
@@ -196,6 +200,7 @@ const faqSchema = faqs.length && {
     .article-body table { font-size: .95rem; }
     .article-body th, .article-body td { padding: 10px 12px; }
     .article-body .article-cta { padding: 18px 18px; }
+    .article-body .article-cta strong { white-space: normal; }
     .article-body .article-cta p { font-size: 1.05rem; }
     .article-body .cta-btns { flex-direction: column; }
     .article-body .cta-btns a { width: 100%; }

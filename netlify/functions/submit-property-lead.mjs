@@ -25,7 +25,8 @@ export default async (req) => {
   let b; try { b = JSON.parse(raw); } catch { return json(400, { ok: false, error: "bad_json" }, origin); }
 
   const leadId = str(b.lead_id, 64);
-  if (str(b.company)) return json(200, { ok: true, ref: ref(leadId || "000000") }, origin);   // honeypot
+  // honeypot – Dec 9: autofill can fill it too, so only a submission that also fails validation is dropped
+  const trapped = Boolean(str(b.company));
 
   const fullName = str(b.full_name, 80);
   const email = str(b.email, 100).toLowerCase();
@@ -42,7 +43,9 @@ export default async (req) => {
   if (!(amount >= MIN_LOAN && amount <= MAX_LOAN)) errors.push("requested_amount");
   if (!(years >= 10 && years <= 40)) errors.push("term_years");
   if (b.consent !== true) errors.push("consent");
+  if (errors.length && trapped) return json(200, { ok: true, ref: ref(leadId || "000000") }, origin); // a bot: pretend success
   if (errors.length) return json(422, { ok: false, error: "validation", fields: errors }, origin);
+  if (trapped) console.warn("honeypot filled on a valid lead (autofill?) – forwarded", leadId);
 
   // recompute server-side — never trust the browser's numbers
   const equity = Math.max(0, value - mortgage);

@@ -788,7 +788,7 @@ function StepDetails({ s, set, submit, submitting }) {
     ${show("phone") && html`<p id="phoneErr" role="alert" className="text-[13px] text-red-600 mt-1.5">${errs.phone}</p>`}
 
     <!-- honeypot -->
-    <input type="text" name="company" tabIndex="-1" autoComplete="off" value=${s.company} onChange=${(e) => set({ company: e.target.value })}
+    <input type="text" name="zb_trap_x" id="zbTrapX" tabIndex="-1" autoComplete="off" data-lpignore="true" data-form-type="other" value=${s.company} onChange=${(e) => set({ company: e.target.value })}
       style=${{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden", clipPath: "inset(50%)", pointerEvents: "none" }} aria-hidden="true" />
 
     <label className=${"mt-5 flex items-start gap-3 rounded-2xl p-3.5 border-2 cursor-pointer transition " + (show("consent") ? "border-red-300 bg-red-50/50" : "border-transparent bg-paper")}>

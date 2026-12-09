@@ -8,7 +8,7 @@ import AccessibilityWidget from "../components/AccessibilityWidget.astro";
 import LeadTab from "../components/LeadTab.astro";
 
 const {
-  title = "זברה פיננסית | הלוואות ומשכנתאות – עובדים בשבילך, לא בשביל הבנק",
+  title = "זברה פיננסים | הלוואות ומשכנתאות – עובדים בשבילך, לא בשביל הבנק",
   description = "ב'זברה' מתאימים לכם את המימון המדויק: הלוואות לכל מטרה, לבעלי עסקים, וכנגד הרכב, בלי למסור מפתחות. בודקים בשבילכם מול כ־30 גופי מימון, בלי עמלות מראש.",
   image = "/images/og-zebra.png",
   type = "website",
@@ -23,8 +23,8 @@ const path = Astro.url.pathname;
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "זברה פיננסית",
-  alternateName: "זברה",
+  name: "זברה פיננסים",
+  alternateName: ["זברה", "Zebra"],
   description: "גוף המתווך בין הלווה למלווה להשגת ההלוואה המשתלמת ביותר.",
   url: Astro.site?.toString(),
   logo: new URL("/icon-512.png", Astro.site).toString(),
@@ -35,7 +35,7 @@ const orgSchema = {
 const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "זברה פיננסית",
+  name: "זברה פיננסים",
   alternateName: "זברה",
   url: Astro.site?.toString(),
 };
@@ -67,7 +67,7 @@ const siteSchema = {
 
   <!-- Open Graph -->
   <meta property="og:type" content={type} />
-  <meta property="og:site_name" content="זברה פיננסית" />
+  <meta property="og:site_name" content="זברה פיננסים" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage} />

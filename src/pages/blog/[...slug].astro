@@ -51,11 +51,12 @@ const articleSchema = {
     name: "שי נפתלי",
     jobTitle: "מייסד זברה",
     url: "https://zebra-finance.co.il/about/",
-    worksFor: { "@type": "Organization", name: "זברה", url: "https://zebra-finance.co.il/" },
+    worksFor: { "@type": "Organization", name: "זברה פיננסים", alternateName: ["זברה", "Zebra"], url: "https://zebra-finance.co.il/" },
   },
   publisher: {
     "@type": "Organization",
-    name: "זברה",
+    name: "זברה פיננסים",
+    alternateName: ["זברה", "Zebra"],
     logo: { "@type": "ImageObject", url: new URL("/images/logo.png", Astro.site).toString() },
   },
 };

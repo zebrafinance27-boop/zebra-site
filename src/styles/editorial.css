@@ -17,7 +17,7 @@
 /* ---------- מאמר מרכזי ---------- */
 .ed-feature {
   display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(20px, 4vw, 52px); align-items: center;
-  background: var(--ink); color: #fff; border-radius: 28px; overflow: hidden; margin: 8px 0 clamp(36px, 6vw, 64px);
+  background: var(--ink); color: #fff; border-radius: 28px; overflow: hidden; margin: 8px 0 clamp(36px, 6vw, 64px); position: relative;
 }
 .ed-feature .ed-media { aspect-ratio: auto; align-self: stretch; min-height: 320px; border-radius: 0; }
 .ed-feature .ed-media > * { position: absolute; inset: 0; }
@@ -95,10 +95,10 @@
 @media (max-width: 760px) {
   .ed-feature { grid-template-columns: 1fr; border-radius: 22px; }
   .ed-feature .ed-body { padding: 4px 20px 24px; padding-inline-start: 20px; }
-  .ed-feature .ed-media { min-height: 0; aspect-ratio: 16 / 10; }
+  .ed-feature .ed-media { min-height: 0; align-self: start; width: 100%; height: 0; padding-bottom: 62.5%; aspect-ratio: auto; }
   .ed-search { max-width: none; flex-basis: 100%; }
-  .ed-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4vw; padding-inline: 4vw; scrollbar-width: none; width: calc(100% + 8vw); }
-  .ed-chip { flex: none; }
+  .ed-chips { flex-wrap: wrap; gap: 8px; }
+  .ed-chip { flex: none; min-height: 40px; padding: 6px 14px; font-size: .9rem; }
 }
 
 /* ---------- עמוד מאמר ---------- */

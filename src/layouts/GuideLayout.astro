@@ -92,10 +92,11 @@ const articleSchema = {
   url: pageUrl,
   inLanguage: "he-IL",
   image,
-  author: { "@type": "Organization", name: "זברה", url: Astro.site?.toString() },
+  author: { "@type": "Organization", name: "זברה פיננסים", alternateName: ["זברה", "Zebra"], url: Astro.site?.toString() },
   publisher: {
     "@type": "Organization",
-    name: "זברה",
+    name: "זברה פיננסים",
+    alternateName: ["זברה", "Zebra"],
     logo: { "@type": "ImageObject", url: new URL("/images/logo.png", Astro.site).toString() },
   },
 };

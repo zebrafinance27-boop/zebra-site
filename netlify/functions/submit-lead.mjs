@@ -13,6 +13,8 @@ import { env, json, checkOrigin, hmac, sendCapi, clientIp } from "../lib/shared.
 const LIEN = { free: "הרכב בבעלותי וללא שעבוד", loan: "קיימת הלוואה או שעבוד על הרכב", unsure: "לא בטוח/ה" };
 const MIN_YEAR = 2011;
 const MIN_LOAN = 12000;   // smallest loan Zebra advances — keep in sync with CONFIG.minLoan in public/check/index.html
+// existing loan: balance ≤ 50% of the car value, or at least ₪45,000 free — keep in sync with CONFIG.loanMaxShare / loanMinRoom
+const LOAN_MAX_SHARE = 0.5, LOAN_MIN_ROOM = 45000;
 // Max monthly payments by vehicle year — keep in sync with TERM_BY_YEAR in public/check/index.html
 const TERM_BY_YEAR = { 2011: 12, 2012: 24, 2013: 24, 2014: 36, 2015: 36, 2016: 36, 2017: 48, 2018: 48, 2019: 60, 2020: 60, 2021: 72, 2022: 84 };
 const maxTerm = (y) => (y >= 2023 ? 100 : TERM_BY_YEAR[y] || null);
@@ -93,6 +95,7 @@ export default async (req) => {
   if (!lien) errors.push("lien_status");
   // an existing loan must come with its balance (the "don't know the balance" option was removed from the page)
   else if (lien === "loan" && !(balance > 0)) errors.push("existing_loan_balance");
+  else if (lien === "loan" && value > 0 && !(balance <= value * LOAN_MAX_SHARE || value - balance >= LOAN_MIN_ROOM)) errors.push("existing_loan_too_high");
   if (value == null || Number.isNaN(value) || Number.isNaN(balance) || amount === null || Number.isNaN(amount)) errors.push("amounts");
   else if (amount > value) errors.push("requested_amount_exceeds_vehicle_value");
   else if (amount < MIN_LOAN) errors.push("requested_amount_below_minimum");

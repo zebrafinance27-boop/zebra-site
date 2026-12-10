@@ -121,6 +121,11 @@ const CONFIG = {
   // smallest loan Zebra can advance. If the car's free equity (value − existing loan) is below this,
   // the funnel ends politely before the details step. Keep in sync with netlify/functions/submit-lead.mjs
   minLoan: 12000,
+  // a car with an existing loan qualifies only if the balance is at most this share of the car value,
+  // OR the free equity (value − balance) is at least loanMinRoom. Otherwise: the "another car?" screen.
+  // Keep in sync with netlify/functions/submit-lead.mjs
+  loanMaxShare: 0.5,
+  loanMinRoom: 45000,
   // the check always starts from the beginning on a new page load; mid-funnel it also restarts
   // after this long without the visitor on the page (tab hidden / no interaction)
   idleResetMs: 5 * 60 * 1000,
@@ -217,7 +222,7 @@ const ATTR = (() => {
   return a;
 })();
 /* ---------------- step URLs ---------------- */
-const SLUGS = { 0: "", 1: "year", 2: "value", 3: "lien", 4: "amount", 5: "details", nofit: "not-eligible", results: "offer" };
+const SLUGS = { 0: "", 1: "year", 2: "value", 3: "lien", 4: "amount", 5: "details", nofit: "not-eligible", another: "another-car", results: "offer" };
 // keeps the query string (utm_*, fbclid) on every step URL
 function urlFor(key) {
   const slug = SLUGS[key] ?? "";
@@ -318,11 +323,18 @@ function notEligible(s) {
   const { equity } = computeEquity(s);
   return equity != null && equity < CONFIG.minLoan;
 }
+// Existing loan on the car: OK if the balance is ≤ 50% of the car value, or if at least ₪45,000 stays free.
+function loanFits(s) {
+  if (s.lien !== "loan") return true;
+  const v = Number(s.value), b = Number(s.balance);
+  if (!(b > 0)) return true;   // no balance yet: the step itself asks for it
+  return b <= v * CONFIG.loanMaxShare || v - b >= CONFIG.loanMinRoom;
+}
 // furthest step the entered data allows (back/forward and stale history entries can't skip past it)
 function maxStep(s) {
   if (!s.year) return 1;
   if (!(s.value >= CONFIG.value.min)) return 2;
-  if (!s.lien || (s.lien === "loan" && !(s.balance > 0)) || notEligible(s)) return 3;
+  if (!s.lien || (s.lien === "loan" && !(s.balance > 0)) || !loanFits(s) || notEligible(s)) return 3;
   if (!(s.amount >= CONFIG.amount.min)) return 4;
   return 5;
 }
@@ -726,6 +738,35 @@ function NotEligible({ s, onBack }) {
       <a href="/" className="w-full h-14 rounded-2xl bg-ink text-white text-[16px] font-bold grid place-items-center hover:opacity-90 transition">לאתר זברה</a>
       <button type="button" onClick=${onBack} className="w-full h-11 text-[14.5px] font-semibold text-ink-700 hover:text-ink">טעיתי בנתונים, חזרה לתיקון</button>
     </div>
+  </div>`;
+}
+
+/* Existing loan too large (balance > 50% of the car value AND less than ₪45,000 free):
+   offer to check another car of the visitor or their spouse, or end politely. No details are collected. */
+function AnotherCar({ onYes, onBack }) {
+  const [done, setDone] = useState(false);
+  if (done) return html`<div className="rise text-center">
+    <img src="/images/zebra-mascot.webp" alt="" className="w-24 h-auto mx-auto" />
+    <h1 className="text-[26px] sm:text-[30px] leading-[1.2] font-extrabold tracking-tight mt-5">תודה שבדקתם איתנו</h1>
+    <p className="text-[16px] text-ink-700 mt-3 leading-relaxed">לפי הנתונים שהזנתם, כרגע לא נוכל לקדם עבורכם הלוואה כנגד הרכב.</p>
+    <p className="text-[14.5px] text-ink-500 mt-4 leading-relaxed">כשיתרת ההלוואה על הרכב תרד, נשמח שתחזרו לבדוק שוב.</p>
+    <div className="mt-7 grid gap-3">
+      <a href="/" className="w-full h-14 rounded-2xl bg-ink text-white text-[16px] font-bold grid place-items-center hover:opacity-90 transition">לאתר זברה</a>
+      <button type="button" onClick=${onBack} className="w-full h-11 text-[14.5px] font-semibold text-ink-700 hover:text-ink">טעיתי בנתונים, חזרה לתיקון</button>
+    </div>
+  </div>`;
+  return html`<div className="rise">
+    <${StepTitle} title="בואו נבדוק אפשרות נוספת" />
+    <div className="rounded-3xl border border-line bg-paper p-5 text-[15.5px] leading-relaxed text-ink-700">
+      <p>במידה שקיימת הלוואה על הרכב, ניתן לבחון מימון כאשר יתרת ההלוואה אינה עולה על <strong>50%</strong> משווי הרכב, או כאשר קיים מרווח מימון של לפחות <strong>${ILS(CONFIG.loanMinRoom)}</strong>.</p>
+      <p className="mt-3">לפי הנתונים שהזנתם, הרכב אינו עומד בתנאים אלו.</p>
+    </div>
+    <h2 className="text-[19px] font-extrabold mt-6 leading-snug">האם יש ברשותכם רכב נוסף הרשום על שמכם או על שם בן או בת הזוג?</h2>
+    <div className="mt-4 grid gap-2.5">
+      <${OptionCard} icon="car" title="כן, יש רכב נוסף" sub="נעבור לבדיקה של הרכב הנוסף" onClick=${onYes} />
+      <${OptionCard} icon="key" title="אין ברשותי רכב נוסף" onClick=${() => setDone(true)} />
+    </div>
+    <button type="button" onClick=${onBack} className="w-full mt-4 h-11 text-[14.5px] font-semibold text-ink-700 hover:text-ink">טעיתי בנתונים, חזרה לתיקון</button>
   </div>`;
 }
 
@@ -1218,13 +1259,14 @@ function App() {
   useEffect(() => {
     const startStep = s.result ? "results" : s.step;
     history.replaceState({ zb: startStep }, "", urlFor(startStep));
-    const rank = (k) => (k === "nofit" ? 3.5 : k);
+    const rank = (k) => (k === "nofit" || k === "another" ? 3.5 : k);
     const onPop = (e) => {
       setS((p) => {
         if (p.result) { history.pushState({ zb: "results" }, "", urlFor("results")); return p; }
-        const want = e.state && (typeof e.state.zb === "number" || e.state.zb === "nofit") ? e.state.zb : 0;
+        const want = e.state && (typeof e.state.zb === "number" || e.state.zb === "nofit" || e.state.zb === "another") ? e.state.zb : 0;
         let to = want;
         if (want === "nofit") { if (!notEligible(p)) to = maxStep(p); }
+        else if (want === "another") { if (loanFits(p)) to = maxStep(p); }
         else if (want > maxStep(p)) to = p.step === 0 ? 0 : maxStep(p);   // entry left over from before a restart / data changed
         if (to !== want) history.replaceState({ zb: to }, "", urlFor(to));
         setDir(rank(to) < rank(p.step) ? "back" : "fwd");
@@ -1262,11 +1304,14 @@ function App() {
   const next = () => {
     const cur = sRef.current;   // year / lien advance on a short timer, so read the latest answers
     if (cur.step === 2) Track.once("VehicleDetailsCompleted", { custom: true });
+    if (cur.step === 3 && !loanFits(cur)) return go("another");
     if (cur.step === 3 && notEligible(cur)) return go("nofit");
     if (cur.step === 4) Track.once("FinancingDetailsCompleted", { custom: true });
     go(cur.step + 1);
   };
   const back = () => history.back();
+  // "another car": start the car questions again (year, value, loan, amount) for the second car
+  const anotherCar = () => { set({ year: null, value: CONFIG.value.initial, lien: null, balance: "", balanceUnknown: false, amount: null }); go(1); };
 
   const start = () => {
     setS(INITIAL());
@@ -1315,6 +1360,7 @@ function App() {
   else if (proc) body = html`<${Processing} s=${s} done=${proc.done} error=${proc.error} onRetry=${submit} waLink=${waFallback} />`;
   else if (s.step === 0) body = html`<${Welcome} onStart=${start} />`;
   else if (s.step === "nofit") body = html`<${NotEligible} s=${s} onBack=${back} />`;
+  else if (s.step === "another") body = html`<${AnotherCar} onYes=${anotherCar} onBack=${back} />`;
   else {
     const props = { s, set, next };
     body = [null,
@@ -1333,7 +1379,7 @@ function App() {
     <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md">
       <div className="max-w-[480px] lg:max-w-[1080px] mx-auto px-4 h-[60px] flex items-center justify-between">
         <div className="w-20">
-          ${(inFunnel || s.step === "nofit") && html`<button type="button" onClick=${back} aria-label="חזרה לשלב הקודם"
+          ${(inFunnel || s.step === "nofit" || s.step === "another") && html`<button type="button" onClick=${back} aria-label="חזרה לשלב הקודם"
             className="h-10 pl-3 pr-1.5 -mr-1.5 rounded-xl flex items-center gap-0.5 text-[14px] font-semibold text-ink-700 hover:bg-paper active:scale-95 transition">
             <${Icon} n="chevR" className="w-5 h-5" />חזרה</button>`}
         </div>

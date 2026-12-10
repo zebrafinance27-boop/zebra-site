@@ -751,19 +751,18 @@ function AnotherCar({ onYes, onBack }) {
     <p className="text-[16px] text-ink-700 mt-3 leading-relaxed">לפי הנתונים שהזנתם, כרגע לא נוכל לקדם עבורכם הלוואה כנגד הרכב.</p>
     <p className="text-[14.5px] text-ink-500 mt-4 leading-relaxed">כשיתרת ההלוואה על הרכב תרד, נשמח שתחזרו לבדוק שוב.</p>
     <div className="mt-7 grid gap-3">
-      <a href="/" className="w-full h-14 rounded-2xl bg-ink text-white text-[16px] font-bold grid place-items-center hover:opacity-90 transition">לאתר זברה</a>
-      <button type="button" onClick=${onBack} className="w-full h-11 text-[14.5px] font-semibold text-ink-700 hover:text-ink">טעיתי בנתונים, חזרה לתיקון</button>
+      <a href="/" className="w-full h-14 rounded-2xl bg-brand text-white text-[16px] font-bold grid place-items-center shadow-cta hover:bg-brand-600 transition">לאתר זברה</a>
     </div>
   </div>`;
   return html`<div className="rise">
     <${StepTitle} title="בואו נבדוק אפשרות נוספת" />
-    <div className="rounded-3xl border border-line bg-paper p-5 text-[15.5px] leading-relaxed text-ink-700">
+    <div className="rounded-3xl border border-brand-100 bg-brand-50 p-5 text-[15.5px] leading-relaxed text-ink-700">
       <p>במידה שקיימת הלוואה על הרכב, ניתן לבחון מימון כאשר יתרת ההלוואה אינה עולה על <strong>50%</strong> משווי הרכב, או כאשר קיים מרווח מימון של לפחות <strong>${ILS(CONFIG.loanMinRoom)}</strong>.</p>
       <p className="mt-3">לפי הנתונים שהזנתם, הרכב אינו עומד בתנאים אלו.</p>
     </div>
     <h2 className="text-[19px] font-extrabold mt-6 leading-snug">האם יש ברשותכם רכב נוסף הרשום על שמכם או על שם בן או בת הזוג?</h2>
     <div className="mt-4 grid gap-2.5">
-      <${OptionCard} icon="car" title="כן, יש רכב נוסף" sub="נעבור לבדיקה של הרכב הנוסף" onClick=${onYes} />
+      <${OptionCard} icon="car" title="כן, יש רכב נוסף" onClick=${onYes} />
       <${OptionCard} icon="key" title="אין ברשותי רכב נוסף" onClick=${() => setDone(true)} />
     </div>
     <button type="button" onClick=${onBack} className="w-full mt-4 h-11 text-[14.5px] font-semibold text-ink-700 hover:text-ink">טעיתי בנתונים, חזרה לתיקון</button>

@@ -1,11 +1,11 @@
 ---
 import Cover from "./Cover.astro";
 import { fmtDate } from "../../lib/editorial.js";
-const { item, eager = false, reveal = true } = Astro.props;
+const { item, eager = false, reveal = true, sizes = undefined } = Astro.props;
 const search = `${item.title} ${item.text} ${item.tag ?? ""}`.toLowerCase();
 ---
 <article class:list={["ed-card", reveal && "ed-reveal"]} data-cats={item.cats.join(" ")} data-search={search}>
-  <div class="ed-media"><Cover cover={item.cover} art={item.art} label={item.tag} eager={eager} /></div>
+  <div class="ed-media"><Cover cover={item.cover} art={item.art} label={item.tag} eager={eager} sizes={sizes} /></div>
   {item.tag && <span class="ed-tag">{item.tag}</span>}
   <h3><a class="ed-link" href={item.href}>{item.title}</a></h3>
   <p>{item.text}</p>

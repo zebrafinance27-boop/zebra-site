@@ -61,9 +61,14 @@ const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.
       <p class="ed-count" id="ed-count" aria-live="polite"></p>
 
       <div class="ed-grid" id="ed-grid">
-        {rest.map((it, i) => <ArticleCard item={it} eager={i < 2} />)}
+        {rest.map((it, i) => <ArticleCard item={it} eager={i < 2} sizes="(max-width: 640px) 31vw, (max-width: 1100px) 46vw, 380px" />)}
       </div>
       <p class="ed-none" id="ed-none" hidden>לא נמצאו מאמרים שמתאימים לחיפוש. נסו מילה אחרת או נקו את הסינון.</p>
+      <nav class="ed-pager" id="ed-pager" aria-label="דפדוף בין מאמרים" hidden>
+        <button type="button" id="ed-prev" aria-label="המאמרים הקודמים">→</button>
+        <span id="ed-page" aria-live="polite"></span>
+        <button type="button" id="ed-next" aria-label="המאמרים הבאים">←</button>
+      </nav>
     </div>
   </section>
 
@@ -78,15 +83,39 @@ const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.
   const count = document.getElementById("ed-count")!;
   const none = document.getElementById("ed-none")!;
   let cat = "";
+  // בנייד: רשת 3×3, עד 9 מאמרים בעמוד, עם חצים. במסכים רחבים כל המאמרים מוצגים.
+  const PER_PAGE = 9;
+  const mobile = matchMedia("(max-width: 640px)");
+  const pager = document.getElementById("ed-pager")!;
+  const prev = document.getElementById("ed-prev") as HTMLButtonElement;
+  const next = document.getElementById("ed-next") as HTMLButtonElement;
+  const pageLabel = document.getElementById("ed-page")!;
+  let page = 1;
+  // שומר את מספר העמוד בכתובת, כדי שחזרה ממאמר תחזיר לאותו עמוד
+  const savePage = () => {
+    const url = new URL(location.href);
+    page > 1 ? url.searchParams.set("p", String(page)) : url.searchParams.delete("p");
+    history.replaceState(null, "", url);
+  };
   const apply = () => {
     const term = q.value.trim().toLowerCase();
-    let shown = 0;
-    cards.forEach((c) => {
+    const matches = cards.filter((c) => {
       const okCat = !cat || (c.dataset.cats || "").split(" ").includes(cat);
       const okQ = !term || (c.dataset.search || "").includes(term);
-      c.hidden = !(okCat && okQ);
-      if (!c.hidden) { shown++; c.classList.add("in"); }
+      return okCat && okQ;
     });
+    const shown = matches.length;
+    const pages = mobile.matches ? Math.max(1, Math.ceil(shown / PER_PAGE)) : 1;
+    page = Math.min(Math.max(page, 1), pages);
+    const visible = new Set(mobile.matches ? matches.slice((page - 1) * PER_PAGE, page * PER_PAGE) : matches);
+    cards.forEach((c) => {
+      c.hidden = !visible.has(c);
+      if (!c.hidden) c.classList.add("in");
+    });
+    pager.hidden = pages < 2;
+    prev.disabled = page === 1;
+    next.disabled = page === pages;
+    pageLabel.textContent = `עמוד ${page} מתוך ${pages}`;
     chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === cat)));
     none.hidden = shown > 0;
     count.textContent = cat || term ? `${shown} מאמרים` : "";
@@ -96,9 +125,21 @@ const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.
     const url = new URL(location.href);
     cat ? url.searchParams.set("cat", cat) : url.searchParams.delete("cat");
     history.replaceState(null, "", url);
+    page = 1;
+    savePage();
     apply();
   }));
-  q.addEventListener("input", apply);
+  q.addEventListener("input", () => { page = 1; savePage(); apply(); });
+  const go = (step: number) => {
+    page += step;
+    apply();
+    savePage();
+    document.querySelector(".ed-tools")!.scrollIntoView({ block: "start" });
+  };
+  prev.addEventListener("click", () => go(-1));
+  next.addEventListener("click", () => go(1));
+  mobile.addEventListener("change", apply);
+  page = parseInt(new URLSearchParams(location.search).get("p") || "1", 10) || 1;
   const start = new URLSearchParams(location.search).get("cat") || "";
   if (chips.some((b) => b.dataset.cat === start)) cat = start;
   apply();

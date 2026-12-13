@@ -13,6 +13,7 @@ const {
   image = "/images/og-zebra.png",
   type = "website",
   checkCta = false,   // car pages: the floating CTA leads to the digital car check (/check/)
+  noCta = false,      // true: a page with no lead-capture elements (about)
   mobileTab = true,   // false: hide the floating bottom button on phones (home page + articles); the desktop side tab stays
 } = Astro.props;
 
@@ -83,15 +84,15 @@ const siteSchema = {
   <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
   <slot name="head" />
 </head>
-<body>
+<body class={noCta ? "no-cta" : undefined}>
   <Header path={path} />
   <main>
     <slot />
   </main>
   <Footer />
-  <Floaters />
+  {!noCta && <Floaters />}
   <SiteScript />
   <AccessibilityWidget />
-  <LeadTab check={checkCta} mobile={mobileTab} />
+  {!noCta && <LeadTab check={checkCta} mobile={mobileTab} />}
 </body>
 </html>

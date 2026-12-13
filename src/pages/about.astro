@@ -1,72 +1,201 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import Partners from "../components/Partners.astro";
+import Steps from "../components/Steps.astro";
+import GoogleReviews from "../components/GoogleReviews.astro";
 import { GOOGLE_PROFILE_URL } from "../data/googleReviews";
+import founder from "../assets/about/founder.jpg";
+import "../styles/about.css";
+
+// שלוש תמונות "הגשר הירוק": hero / story / closing. תמונה שעוד לא קיימת פשוט לא מוצגת.
+const art = import.meta.glob<{ default: ImageMetadata }>("../assets/about/{hero,story,closing}.{png,jpg,webp}", { eager: true });
+const img = (name: string) => Object.entries(art).find(([p]) => p.includes(`/${name}.`))?.[1].default;
+const hero = img("hero"), story = img("story"), closing = img("closing");
+
+const facts = ["קיימים משנת 2024", "עובדים עם כ-30 גופי מימון שונים", "מגוון מסלולי מימון"];
+const alone = ["פונים בנפרד לגופי המימון.", "בודקים הצעות לבד.", "מתקשים בניהול משא ומתן.", "מפרשים לבד את תנאי ההלוואה או אפילו מנחשים."];
+const withUs = ["מבינים את הצורך של הלקוח.", "בוחנים את האפשרויות מול מגוון גופים במקביל.", "מנהלים משא ומתן נכון וחכם.", "מקבלים הסבר מלא על התנאים וההתחייבויות."];
+const loans = [
+  ["הלוואה כנגד רכב", "מימון באמצעות רכב שבבעלותכם.", "/loans/neged-rechev/", "/images/zebra-car.webp"],
+  ["הלוואה כנגד נכס", "מימון באמצעות נכס שבבעלותכם.", "/loans/neged-nechas/", "/images/zebra-property.webp"],
+  ["הלוואה לבעלי עסקים", "לצרכים העסקיים ולפעילות השוטפת.", "/loans/baaley-asakim/", "/images/zebra-business.webp"],
+  ["הלוואה לכל מטרה", "למגוון צרכים אישיים ומשפחתיים.", "/loans/kol-matara/", "/images/zebra-any-purpose.webp"],
+];
+const faqs = [
+  ["האם זברה היא חברת מימון?", "לא. זברה היא חברת ייעוץ וליווי בגיוס אשראי ומשכנתאות. אנחנו עובדים עבורכם מול בנקים, חברות ביטוח וגופי מימון נוספים, אך איננו הגוף שמעמיד את ההלוואה. התפקיד שלנו הוא לייצג את האינטרסים שלכם, לבחון את אפשרויות המימון וללוות אתכם לאורך התהליך."],
+  ["האם צריך לשלם כדי להתחיל את הבדיקה?", "לא. הבדיקה הראשונית אצלנו ללא תשלום וללא התחייבות. אנחנו לא גובים דמי פתיחת תיק, מקדמות או עמלות מראש."],
+  ["מתי משלמים את שכר הטרחה של זברה?", "שכר הטרחה משולם רק לאחר שההלוואה אושרה והכסף נכנס לחשבון שלכם, בהתאם להסכם ההתקשרות. אם התהליך לא הצליח, לא תשלמו שכר טרחה לזברה."],
+  ["הבנק סירב לתת לי הלוואה. האם עדיין אפשר לפנות אליכם?", "כן. לכל גוף מממן יש מדיניות אשראי וקריטריונים משלו. סירוב בבנק אחד לא בהכרח אומר שאין אפשרויות מימון נוספות. אנחנו בוחנים את הנתונים שלכם ואת האפשרויות הקיימות מול הגופים הרלוונטיים, ללא הבטחה לקבלת אישור."],
+  ["האם פנייה לזברה מחייבת אותי לקחת הלוואה?", "לא. אחרי שנבחן את האפשרויות ונסביר לכם את התנאים, העלויות וההתחייבויות, ההחלטה אם להתקדם תהיה שלכם."],
+  ["למה לפנות לזברה במקום לפנות ישירות לגוף המממן?", "זברה עובדת מול כ-30 גופי מימון, ובהם בנקים וחברות ביטוח. במקום לפנות בנפרד לכל גוף, אתם מתחילים בבקשה אחת אצלנו. אנחנו משווים בין ההצעות, מנהלים את המשא ומתן ומסבירים לכם את התנאים בשפה פשוטה."],
+  ["מי מלווה אותי לאורך התהליך?", "אותו אדם שמכיר אתכם ואת הבקשה שלכם מהשיחה הראשונה ילווה אתכם לאורך כל התהליך ועד לסיומו. לא תצטרכו להסביר את הסיפור שלכם מחדש בכל שיחה."],
+  ["באילו תחומי מימון זברה מטפלת?", "בארבעה מסלולים מרכזיים: הלוואה כנגד רכב, הלוואה כנגד נכס, הלוואה לבעלי עסקים והלוואה לכל מטרה. בנוסף, אנחנו מלווים לקוחות בתהליכי משכנתאות."],
+  ["האם זברה יכולה להבטיח שההלוואה תאושר?", "לא. ההחלטה על אישור ההלוואה ועל תנאיה מתקבלת על ידי הגוף המממן. התפקיד שלנו הוא לבחון את האפשרויות, לייצג את האינטרסים שלכם וללוות אתכם בתהליך."],
+];
+const faqSchema = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+const aboutSchema = {
+  "@context": "https://schema.org", "@type": "AboutPage",
+  url: new URL("/about/", Astro.site).toString(),
+  about: { "@type": "Organization", name: "זברה פיננסים", foundingDate: "2024", founder: { "@type": "Person", name: "שי נפתלי" } },
+};
 ---
 <Base
-  title="עלינו | זברה"
-  description="זברה מלווה לקוחות פרטיים ובעלי עסקים בהשגת הלוואות ומשכנתאות בתנאים שמתאימים להם. פעילים מאז 2024, מול כ-30 גופי מימון, בנקים וחברות ביטוח. משלמים רק אחרי שהכסף בחשבון."
+  noCta
+  title="עלינו | זברה פיננסים – ייעוץ וליווי בגיוס אשראי ומשכנתאות"
+  description="הכירו את זברה פיננסים. מאז 2024 אנחנו מלווים לקוחות פרטיים ובעלי עסקים בגיוס אשראי ומשכנתאות מול כ-30 גופי מימון, ללא תשלום מראש ועל בסיס הצלחה."
 >
-  <section class="block biz-sec ab-first">
-    <div class="wrap biz-wrap ab-story">
-      <h1 class="ab-h1">למה הקמנו את זברה?</h1>
-      <p class="ab-lead">את זברה הקמנו ב-2024, אחרי שראינו שוב ושוב את אותו פער: אנשים שמתקשים לקבל מימון מהבנקים ומחברות הביטוח, וגם אם הם לא מתקשים, הם אפילו לא מבינים על מה הם חותמים, ואף אחד לא טורח להסביר להם לעומק.</p>
-      <p>הסיבה ברורה: העולם הפיננסי מורכב, והידע נמצא כמעט תמיד בצד של המלווה. מול הלקוח עומד גוף מקצועי עם אינטרס ברור. ולצד הלקוח, לרוב, אין אף אחד.</p>
-      <p>בנוסף, גם אם הבנק מסרב לתת ללקוח הלוואה, הלקוח בעצם לא יודע שיש עוד פתרונות מימון שמתאימים לו. וזה לא משנה אם הוא סורב בגלל דירוג האשראי שלו או מסיבות אחרות.</p>
-      <p class="ab-pull">את הפער הזה באנו לסגור: אנחנו בודקים, משווים ומנהלים את המשא ומתן, כדי שתקבלו הלוואה שבנויה עבורכם.</p>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(aboutSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+
+  <!-- 1. פתיח -->
+  <section class="au-dark au-hero">
+    <div class:list={["wrap", "au-split", !hero && "au-solo"]}>
+      <div>
+        <p class="au-kicker">נעים להכיר, אנחנו זברה.</p>
+        <h1>למערכת הפיננסית יש אנשי מקצוע. <em>עכשיו גם לכם.</em></h1>
+        <p class="au-lead">אנחנו מלווים לקוחות פרטיים ובעלי עסקים בגיוס אשראי ומשכנתאות, ומייצגים את האינטרסים שלהם מול גופי המימון.</p>
+        <p class="au-slogan">עובדים בשבילך, לא בשביל הבנק.</p>
+        <div class="au-actions">
+          <a class="btn" href="#story">בואו נכיר</a>
+        </div>
+      </div>
+      {hero && <div class="au-art"><Image src={hero} alt="גשר זכוכית ירוקה שמחבר בין שני גושי אבן" widths={[480, 800, 1200]} sizes="(max-width: 860px) 92vw, 520px" format="webp" loading="eager" /></div>}
+    </div>
+    <ul class="wrap au-facts">
+      {facts.map((t) => <li>{t}</li>)}
+    </ul>
+  </section>
+
+  <!-- 2. למה הקמנו -->
+  <section class="au-sec au-paper" id="story">
+    <div class:list={["wrap", "au-split", !story && "au-solo"]}>
+      <div class="au-read">
+        <h2>למה הקמנו את זברה?</h2>
+        <p>את זברה הקמנו ב-2024, אחרי שראינו שוב ושוב את אותו פער: אנשים שמתקשים לקבל מימון, ואנשים שמצליחים לקבל הלוואה, אבל לא תמיד מבינים על מה הם חותמים. לא תמיד יש מי שיסביר להם לעומק את התנאים ואת המשמעות שלהם.</p>
+        <p>הסיבה ברורה: העולם הפיננסי מורכב, והידע נמצא כמעט תמיד בצד של הגוף המממן. מול הלקוח עומד גוף מקצועי עם אינטרסים משלו. ולצד הלקוח, לרוב, אין מי שייצג את האינטרסים שלו.</p>
+        <p>גם כשבקשה להלוואה נדחית בבנק, לא כולם יודעים שקיימות אפשרויות מימון נוספות. בין אם הסירוב נובע מדירוג האשראי ובין אם מסיבות אחרות, סירוב במקום אחד לא בהכרח אומר שאין אפשרויות אחרות.</p>
+        <p><strong>את הפער הזה באנו לסגור.</strong></p>
+        <p>אנחנו בודקים, משווים, מנהלים את המשא ומתן ומסבירים את התנאים, כדי שתוכלו לבחור בפתרון מימון שמתאים לצרכים שלכם, מתוך הבנה ולא מתוך חוסר ודאות.</p>
+        <p class="au-quote">כי לא מספיק לקבל הלוואה. חשוב גם להבין איזו הלוואה מקבלים.</p>
+      </div>
+      {story && <div class="au-art"><Image src={story} alt="פער בין שני לוחות אבן, ותחילתו של חיבור מזכוכית ירוקה" widths={[480, 800, 1200]} sizes="(max-width: 860px) 92vw, 460px" format="webp" /></div>}
     </div>
   </section>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <div class="ab-fee">
-        <h2>שקיפות מלאה: איך אנחנו מרוויחים</h2>
-        <p>הבדיקה אצלנו חינם ובלי התחייבות. אנחנו לא גובים דמי פתיחת תיק ולא עמלות מראש.</p>
-        <p>שכר הטרחה משולם רק אחרי שההלוואה אושרה והכסף נכנס לחשבון שלכם.</p>
-        <p class="ab-fee-big">לא הצלחנו? לא שילמתם.</p>
+  <!-- 3. לבד או עם זברה -->
+  <section class="au-sec">
+    <div class="wrap">
+      <header class="au-head">
+        <h2>אותה בקשה. דרך אחרת לגמרי.</h2>
+        <p>ההבדל הוא לא רק מול מי אתם בודקים אפשרויות מימון, אלא גם מי נמצא לצדכם בתהליך.</p>
+      </header>
+      <div class="au-compare">
+        <div class="au-side">
+          <h3>כשפונים באופן עצמאי</h3>
+          <svg viewBox="0 0 240 90" aria-hidden="true"><g class="au-l"><path d="M214 45 L30 12"/><path d="M214 45 L30 34"/><path d="M214 45 L30 56"/><path d="M214 45 L30 78"/></g><circle cx="220" cy="45" r="9"/><rect x="14" y="6" width="14" height="12" rx="3"/><rect x="14" y="28" width="14" height="12" rx="3"/><rect x="14" y="50" width="14" height="12" rx="3"/><rect x="14" y="72" width="14" height="12" rx="3"/></svg>
+          <ul>{alone.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="au-side au-us">
+          <h3>כשזברה לצדכם</h3>
+          <svg viewBox="0 0 240 90" aria-hidden="true"><path class="au-bridge" d="M214 45 H128"/><g class="au-l"><path d="M112 45 L30 12"/><path d="M112 45 L30 34"/><path d="M112 45 L30 56"/><path d="M112 45 L30 78"/></g><circle cx="220" cy="45" r="9"/><circle class="au-z" cx="120" cy="45" r="13"/><rect x="14" y="6" width="14" height="12" rx="3"/><rect x="14" y="28" width="14" height="12" rx="3"/><rect x="14" y="50" width="14" height="12" rx="3"/><rect x="14" y="72" width="14" height="12" rx="3"/></svg>
+          <ul>{withUs.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+      <p class="au-after">אתם לא צריכים להכיר את כל שוק האשראי כדי להבין מה האפשרויות שלכם. בשביל זה אנחנו כאן.</p>
+    </div>
+  </section>
+
+  <!-- 4. התהליך -->
+  <Steps
+    title="מהשיחה הראשונה ועד קבלת הכסף."
+    sub="תהליך ברור, עם ליווי אישי של אותו אדם והסבר בגובה העיניים לאורך הדרך."
+    steps={[
+      ["מכירים אתכם", "מבינים את הצורך שלכם, את מטרת ההלוואה ואת הנתונים הרלוונטיים לבקשה."],
+      ["בודקים את האפשרויות", "בוחנים את מסלולי המימון ואת הגופים שעשויים להתאים לכם."],
+      ["משווים ומסבירים", "בוחנים את ההצעות, מנהלים משא ומתן ומסבירים את התנאים בשפה פשוטה."],
+      ["מלווים עד לסיום", "אם בחרתם להתקדם וההלוואה אושרה, אנחנו איתכם עד שהכסף בחשבון."],
+    ]}
+  />
+
+  <!-- 5. שקיפות בתשלום -->
+  <section class="au-sec au-dark">
+    <div class="wrap">
+      <div class="au-fee">
+        <div>
+          <p class="au-kicker">שקיפות מלאה</p>
+          <h2>איך אנחנו מרוויחים? <em>רק כשהתהליך מצליח.</em></h2>
+          <p class="au-lead">הבדיקה אצלנו ללא תשלום וללא התחייבות. אנחנו לא גובים דמי פתיחת תיק, מקדמות או עמלות מראש.</p>
+          <p class="au-lead">שכר הטרחה משולם רק לאחר שההלוואה אושרה והכסף נכנס לחשבון שלכם, בהתאם להסכם ההתקשרות.</p>
+        </div>
+        <ul>
+          <li>ללא דמי פתיחת תיק</li>
+          <li>ללא מקדמות</li>
+          <li>שכר טרחה רק לאחר קבלת הכסף</li>
+        </ul>
+      </div>
+      <p class="au-big">לא הצלחנו? לא שילמתם.</p>
+      <p class="au-fine">האמור מתייחס לשכר הטרחה של זברה.</p>
+    </div>
+  </section>
+
+  <!-- 6. תחומים -->
+  <section class="au-sec">
+    <div class="wrap">
+      <header class="au-head">
+        <h2>צרכים שונים. אפשרויות מימון שונות.</h2>
+        <p>אנחנו מלווים לקוחות פרטיים ובעלי עסקים בבחינת פתרונות מימון, בהתאם לצרכים ולנתונים שלהם.</p>
+      </header>
+      <div class="au-loans">
+        {loans.map(([h, t, href, src]) => (
+          <a href={href}><img src={src} alt="" loading="lazy" /><h3>{h}</h3><p>{t}</p><span>מידע נוסף ←</span></a>
+        ))}
       </div>
     </div>
   </section>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">מה מנחה אותנו</h2>
-      <div class="ab-values">
-        <div class="biz-card"><h3>בצד שלכם</h3><p>אנחנו לא חברת מימון. אנחנו עובדים עבורכם ובצד שלכם מול חברות המימון.</p></div>
-        <div class="biz-card"><h3>על בסיס הצלחה</h3><p>כל תהליכי העבודה שלנו ללא מקדמות, ומשלמים רק בסוף התהליך.</p></div>
-        <div class="biz-card"><h3>ליווי אישי</h3><p>אדם אחד שמכיר את התיק שלכם, מהשיחה הראשונה ועד קבלת הכספים לחשבון הבנק.</p></div>
-        <div class="biz-card"><h3>בגובה העיניים</h3><p>מסבירים כל תנאי בשפה פשוטה, בלי אותיות קטנות.</p></div>
+  <!-- 7. המייסד -->
+  <section class="au-sec au-paper">
+    <div class="wrap au-founder">
+      <div class="au-read">
+        <div class="au-photo"><Image src={founder} alt="שי נפתלי, מייסד זברה" widths={[280, 480, 720]} sizes="(max-width: 640px) 40vw, 240px" format="webp" /></div>
+        <h2>מאחורי כל בקשה יש אנשים.</h2>
+        <p>הקמנו את זברה מתוך אמונה שלכל אדם שמקבל החלטה פיננסית מגיע להבין את האפשרויות שעומדות בפניו.</p>
+        <p>המטרה שלנו היא להיות בצד שלכם, להסביר את הדברים כמו שהם וללוות אתכם לאורך הדרך.</p>
+        <p class="au-sign"><strong>שי נפתלי</strong><span>מייסד זברה</span></p>
       </div>
-      <p class="ab-partners-note">זברה רשומה ועובדת מול הבנקים, חברות הביטוח וגופי המימון המובילים בישראל. כך בקשה אחת שלכם נבחנת מול כ-30 גופים, במקום שתרוצו ביניהם לבד.</p>
     </div>
   </section>
 
-  <Partners title="חלק מהשותפים שלנו לפעילות" />
+  <!-- 8. ביקורות -->
+  <GoogleReviews />
 
-
-  <section class="block biz-sec ab-contact-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">יצירת קשר</h2>
-      <div class="ab-contact">
-        <div class="biz-card">
-          <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div>
-          <h3>טלפון ומייל</h3>
-          <p><a href="tel:0545995519" dir="ltr">054-599-5519</a></p>
-          <p><a href="mailto:zebra.finance27@gmail.com" dir="ltr">zebra.finance27@gmail.com</a></p>
-        </div>
-        <div class="biz-card">
-          <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-          <h3>כתובת</h3>
-          <p>כיכר מאירהוף 4, חיפה</p>
-          <p><a class="ab-link" href={GOOGLE_PROFILE_URL} target="_blank" rel="noopener">לניווט בגוגל מפות ←</a></p>
-        </div>
-        <div class="biz-card">
-          <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>שעות פעילות</h3>
-          <p>ראשון–חמישי: <bdi dir="ltr">9:00–18:00</bdi></p>
-          <p>שישי: <bdi dir="ltr">8:30–12:00</bdi></p>
-        </div>
+  <!-- 9. שאלות נפוצות -->
+  <section class="au-sec au-paper">
+    <div class="wrap">
+      <header class="au-head"><h2>דברים שחשוב לדעת לפני שמתחילים.</h2></header>
+      <div class="faq">
+        {faqs.map(([q, a]) => <details class="faq-item"><summary>{q}<span class="fq-ic"></span></summary><div class="faq-a">{a}</div></details>)}
       </div>
     </div>
+  </section>
+
+  <!-- 10. סיום ויצירת קשר -->
+  <section class="au-sec au-dark">
+    <div class="wrap au-end">
+      <div>
+        <h2>את ההחלטות הפיננסיות שלכם <em>אתם לא חייבים לקבל לבד.</em></h2>
+        <p class="au-lead">בין אם אתם רק מתחילים לבדוק אפשרויות ובין אם כבר קיבלתם הצעה להלוואה, אנחנו כאן כדי לעזור לכם להבין את האפשרויות שעומדות בפניכם.</p>
+      </div>
+      <address>
+        <h3>אנחנו כאן גם מעבר למסך.</h3>
+        <p>כיכר מאירהוף 4, חיפה<br /><a href={GOOGLE_PROFILE_URL} target="_blank" rel="noopener">לניווט בגוגל מפות ←</a></p>
+        <p><a href="tel:0545995519" dir="ltr">054-599-5519</a><br /><a href="mailto:zebra.finance27@gmail.com" dir="ltr">zebra.finance27@gmail.com</a></p>
+        <p>ראשון–חמישי: <bdi dir="ltr">9:00–18:00</bdi><br />שישי: <bdi dir="ltr">8:30–12:00</bdi></p>
+      </address>
+    </div>
+    {closing && <div class="wrap au-closing"><Image src={closing} alt="" widths={[640, 1200, 1600]} sizes="92vw" format="webp" /></div>}
   </section>
 </Base>

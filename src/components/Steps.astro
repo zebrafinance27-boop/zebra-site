@@ -1,18 +1,27 @@
 ---
-// "ארבעה צעדים לכסף בחשבון" – משותף לעמוד הבית ולעמודי ההלוואות
+// "ארבעה צעדים לכסף בחשבון" – משותף לעמוד הבית, לעמודי ההלוואות ולעמוד עלינו
+const {
+  title = "ארבעה צעדים לכסף בחשבון",
+  sub = "",
+  steps = [
+    ["ממלאים פרטים", "שאלון קצר של פחות מדקה, הכל אונליין."],
+    ["אנחנו בודקים", "משווים בשבילכם מול כ־30 גופי מימון."],
+    ["מקבלים הצעה", "הצעה מותאמת אישית, ברורה ושקופה."],
+    ["הכסף בחשבון", "הכסף מועבר ישירות לחשבון שלכם, בפריסה שמתאימה לכם."],
+  ],
+} = Astro.props;
 ---
 <section class="block zh-how">
   <div class="wrap">
     <div class="sec-head center reveal">
-      <h2>ארבעה צעדים לכסף בחשבון</h2>
+      <h2>{title}</h2>
+      {sub && <p>{sub}</p>}
     </div>
     <div class="zh-steps" id="zhSteps">
       <div class="zh-line" aria-hidden="true"><i id="zhLineFill"></i></div>
-      <div class="zh-step reveal"><div class="zh-num">1</div><h3>ממלאים פרטים</h3><p>שאלון קצר של פחות מדקה, הכל אונליין.</p></div>
-      <div class="zh-step reveal"><div class="zh-num">2</div><h3>אנחנו בודקים</h3><p>משווים בשבילכם מול כ־30 גופי מימון.</p></div>
-      <div class="zh-step reveal"><div class="zh-num">3</div><h3>מקבלים הצעה</h3><p>הצעה מותאמת אישית, ברורה ושקופה.</p></div>
-      <div class="zh-step reveal"><div class="zh-num">4</div><h3>הכסף בחשבון</h3><p>הכסף מועבר ישירות לחשבון שלכם, בפריסה שמתאימה לכם.</p></div>
+      {steps.map(([h, t], i) => <div class="zh-step reveal"><div class="zh-num">{i + 1}</div><h3>{h}</h3><p>{t}</p></div>)}
     </div>
+    <slot />
   </div>
 </section>
 

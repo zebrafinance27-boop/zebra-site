@@ -61,7 +61,7 @@ const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.
       <p class="ed-count" id="ed-count" aria-live="polite"></p>
 
       <div class="ed-grid" id="ed-grid">
-        {rest.map((it, i) => <ArticleCard item={it} eager={i < 2} sizes="(max-width: 640px) 31vw, (max-width: 1100px) 46vw, 380px" />)}
+        {rest.map((it, i) => <ArticleCard item={it} eager={i < 2} sizes="(max-width: 640px) 46vw, (max-width: 1100px) 46vw, 380px" />)}
       </div>
       <p class="ed-none" id="ed-none" hidden>לא נמצאו מאמרים שמתאימים לחיפוש. נסו מילה אחרת או נקו את הסינון.</p>
       <nav class="ed-pager" id="ed-pager" aria-label="דפדוף בין מאמרים" hidden>
@@ -83,8 +83,8 @@ const usedCats = Object.keys(BLOG_CATEGORIES).filter((c) => items.some((i) => i.
   const count = document.getElementById("ed-count")!;
   const none = document.getElementById("ed-none")!;
   let cat = "";
-  // בנייד: רשת 3×3, עד 9 מאמרים בעמוד, עם חצים. במסכים רחבים כל המאמרים מוצגים.
-  const PER_PAGE = 9;
+  // בנייד: שני מאמרים בשורה, עד 8 בעמוד, עם חצים. במסכים רחבים כל המאמרים מוצגים.
+  const PER_PAGE = 8;
   const mobile = matchMedia("(max-width: 640px)");
   const pager = document.getElementById("ed-pager")!;
   const prev = document.getElementById("ed-prev") as HTMLButtonElement;

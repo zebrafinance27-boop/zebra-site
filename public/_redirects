@@ -1,6 +1,7 @@
 /api/*  /.netlify/functions/:splat  200
 /check/*  /check/index.html  200
 /admin/*  /admin/index.html  200
+/sitemap.xml  /sitemap-index.xml  301
 /testimonial  /reviews/  301
 /testimonial/  /reviews/  301
 /contact  /about/  301

@@ -116,6 +116,7 @@ const CONFIG = {
   accessibilityUrl: "/accessibility/",
   metaPixelId: "3921297834677512", // Zebra-owned Pixel — same as src/layouts/Base.astro (public ID, safe in the browser)
   minYear: 2011,
+  truckMinYear: 2014,              // trucks qualify from 2014. Keep in sync with netlify/functions/submit-lead.mjs
   value: { min: 10000, max: 500000, step: 1000, initial: 50000 },
   amount: { min: 12000, max: 500000, step: 1000 },
   // smallest loan Zebra can advance. If the car's free equity (value − existing loan) is below this,
@@ -147,7 +148,34 @@ const QS = new URLSearchParams(location.search);
 const DEMO = !QS.has("live") && (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.netlify\.app$/.test(location.hostname) || QS.has("demo"));
 
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
-const html = htm.bind(React.createElement);
+/* Truck wording: the copy is written for a car. When "משאית" is chosen, every rendered text and label goes through
+   veh(), which swaps in the truck wording (משאית is feminine, so a few phrases change beyond the noun). Order matters. */
+let VT = "car";   // set by App on every render
+const TRUCK_WORDS = [
+  [/רכב נוסף הרשום/g, "משאית נוספת הרשומה"],
+  [/רכב נוסף/g, "משאית נוספת"],
+  [/לרכב אחר/g, "למשאית אחרת"],
+  [/הרכב אינו עומד/g, "המשאית אינה עומדת"],
+  [/עליו שעבוד/g, "עליה שעבוד"],
+  [/כנגדו/g, "כנגדה"],
+  [/כנגד רכב/g, "כנגד משאית"],
+  [/שווי רכב/g, "שווי משאית"],
+  [/שנת רכב/g, "שנת משאית"],
+  [/רכב משנת/g, "משאית משנת"],
+  [/הרכב(?!\/)/g, "המשאית"],   // not the "הרכב/משאית" headline
+  [/ברכב/g, "במשאית"],
+];
+const veh = (t) => (VT === "truck" && typeof t === "string" ? TRUCK_WORDS.reduce((x, [re, to]) => x.replace(re, to), t) : t);
+const VEH_PROPS = ["title", "sub", "label", "aria-label", "placeholder", "alt"];
+const h = function (type, props, ...children) {
+  this[0] = 3;   // stop htm from caching static elements, or their wording would not follow the car / truck choice
+  if (VT === "truck") {
+    if (props) VEH_PROPS.forEach((k) => { if (typeof props[k] === "string") props = { ...props, [k]: veh(props[k]) }; });
+    children = children.map((c) => (Array.isArray(c) ? c.map(veh) : veh(c)));
+  }
+  return React.createElement(type, props, ...children);
+};
+const html = htm.bind(h);
 
 /* ---------------- utils ---------------- */
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -291,6 +319,8 @@ const TERM_STEPS = [12, 24, 36, 48, 60, 72, 84, 100];   // simulator slider stop
 const quote = (amount, n) => { const monthly = Math.round(monthlyPayment(amount, n)); const total = monthly * n; return { monthly, total, cost: Math.max(0, total - amount) }; };
 const loanRoutes = (amount, max) => (!amount || !max ? [] : routeTerms(max).map((term) => ({ term, monthly: Math.round(monthlyPayment(amount, term)) })));
 const YEARS = Array.from({ length: NOW_YEAR - CONFIG.minYear + 1 }, (_, i) => NOW_YEAR - i);
+const VEHICLES = { car: "רכב", truck: "משאית" };
+const minYearFor = (type) => (type === "truck" ? CONFIG.truckMinYear : CONFIG.minYear);
 const LIEN = {
   free: "הרכב בבעלותי וללא שעבוד",
   loan: "קיימת הלוואה או שעבוד על הרכב",
@@ -332,7 +362,7 @@ function loanFits(s) {
 }
 // furthest step the entered data allows (back/forward and stale history entries can't skip past it)
 function maxStep(s) {
-  if (!s.year) return 1;
+  if (!s.year || s.year < minYearFor(s.vehicleType)) return 1;
   if (!(s.value >= CONFIG.value.min)) return 2;
   if (!s.lien || (s.lien === "loan" && !(s.balance > 0)) || !loanFits(s) || notEligible(s)) return 3;
   if (!(s.amount >= CONFIG.amount.min)) return 4;
@@ -395,6 +425,7 @@ function emailError(raw) {
 
 const INITIAL = () => ({
   step: 0,
+  vehicleType: "car",       // car | truck
   year: null,
   value: CONFIG.value.initial,
   lien: null,               // free | loan | unsure
@@ -559,7 +590,7 @@ function DemoBar() {
 }
 
 /* ---------------- screens ---------------- */
-function Welcome({ onStart }) {
+function Welcome({ s, set, onStart }) {
   return html`<div className="rise">
     <div className="relative -mx-4 sm:mx-0 px-4 pt-2 lg:hidden">
       <div className="absolute inset-x-6 top-6 bottom-2 rounded-[40px] bg-[radial-gradient(ellipse_at_center,#DDEBCF_0%,rgba(238,244,231,.6)_45%,transparent_72%)]"></div>
@@ -567,10 +598,16 @@ function Welcome({ onStart }) {
         className="relative mx-auto w-[min(58vw,230px)] h-auto float" fetchpriority="high" />
     </div>
 
-    <h1 className="text-[29px] sm:text-[34px] leading-[1.15] font-black tracking-tight mt-3">כמה כסף תוכלו לקבל <span className="text-brand-600">בעזרת הרכב</span> שלכם?</h1>
+    <h1 className="text-[29px] sm:text-[34px] leading-[1.15] font-black tracking-tight mt-3">כמה כסף תוכלו לקבל <span className="text-brand-600">בעזרת הרכב/משאית</span> שלכם?</h1>
     <p className="text-[16px] text-ink-500 mt-3 leading-relaxed">בדיקה דיגיטלית קצרה שתעזור לכם לגלות את אפשרויות המימון שלכם – בלי למכור את הרכב.</p>
 
-    <div className="mt-7">
+    <div role="group" aria-label="רכב או משאית" className="mt-6 grid grid-cols-2 gap-1.5 rounded-2xl bg-paper p-1.5">
+      ${Object.entries(VEHICLES).map(([k, label]) => html`<button key=${k} type="button" aria-pressed=${s.vehicleType === k}
+        onClick=${() => set(s.year && s.year < minYearFor(k) ? { vehicleType: k, year: null } : { vehicleType: k })}
+        className=${"h-[50px] rounded-xl text-[16.5px] font-bold transition-all active:scale-[.98] " + (s.vehicleType === k ? "bg-white text-ink border-2 border-brand shadow-card" : "border-2 border-transparent text-ink-500 hover:text-ink")}>${label}</button>`)}
+    </div>
+
+    <div className="mt-3">
       <${PrimaryButton} onClick=${onStart}>בואו נתחיל בבדיקה <${Icon} n="arrowL" className="w-5 h-5 transition group-hover:-translate-x-1" /><//>
       <div className="flex items-center justify-center gap-2 text-[13px] text-ink-500 mt-3 font-medium">
         <span>ללא תשלום מראש</span><span className="w-1 h-1 rounded-full bg-[#c9cdc6]"></span><span>תהליך דיגיטלי</span><span className="w-1 h-1 rounded-full bg-[#c9cdc6]"></span><span className="flex items-center gap-1"><${Icon} n="clock" className="w-3.5 h-3.5" />כדקה</span>
@@ -590,7 +627,7 @@ function StepYear({ s, set, next }) {
   return html`<div>
     <${StepTitle} title="מה שנת הרכב שלכם?" sub="אפשר למצוא אותה ברישיון הרכב." />
     <div className="grid grid-cols-4 gap-2.5">
-      ${YEARS.map((y) => {
+      ${YEARS.filter((y) => y >= minYearFor(s.vehicleType)).map((y) => {
         const on = s.year === y;
         return html`<button key=${y} type="button" onClick=${() => pick(y)} aria-pressed=${on}
           className=${"h-[54px] rounded-2xl border-2 text-[17px] font-bold num transition-all active:scale-95 " + (on ? "border-brand bg-brand text-white shadow-cta" : "border-line bg-white hover:border-[#cfd8c6]")}>${y}</button>`;
@@ -1188,6 +1225,7 @@ function buildPayload(s, eventId) {
     full_name: s.name.trim(),
     email: s.email.trim().toLowerCase(),
     phone: normalizePhone(s.phone),
+    vehicle_type: s.vehicleType,
     vehicle_year: String(s.year),
     vehicle_value: Number(s.value),
     lien_status: s.lien,
@@ -1313,7 +1351,7 @@ function App() {
   const anotherCar = () => { set({ year: null, value: CONFIG.value.initial, lien: null, balance: "", balanceUnknown: false, amount: null }); go(1); };
 
   const start = () => {
-    setS(INITIAL());
+    setS({ ...INITIAL(), vehicleType: sRef.current.vehicleType });   // keep the car / truck choice from the welcome screen
     Track.once("StartApplication", { custom: true });
     setDir("fwd"); history.pushState({ zb: 1 }, "", urlFor(1)); set({ step: 1 });
   };
@@ -1347,9 +1385,10 @@ function App() {
 
   function restart() { setProc(null); setS(INITIAL()); setDir("back"); history.replaceState({ zb: 0 }, "", urlFor(0)); }
 
-  const waFallback = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("היי זברה, התחלתי בדיקת מימון כנגד רכב ואשמח להמשיך איתכם.")}`;
+  const waFallback = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(veh("היי זברה, התחלתי בדיקת מימון כנגד רכב ואשמח להמשיך איתכם."))}`;
 
   // ---- render
+  VT = (s.result ? s.result.payload.vehicle_type : s.vehicleType) || "car";
   const inFunnel = !s.result && !proc && s.step >= 1 && s.step <= TOTAL;
   const pct = inFunnel ? Math.round(((s.step - 1) / TOTAL) * 100 + 100 / TOTAL / 2) : proc ? 100 : 0;
   const remaining = inFunnel ? Math.max(5, (TOTAL - s.step + 1) * 8) : 0;
@@ -1357,7 +1396,7 @@ function App() {
   let body;
   if (s.result) body = html`<${Results} s=${s} onRestart=${restart} />`;
   else if (proc) body = html`<${Processing} s=${s} done=${proc.done} error=${proc.error} onRetry=${submit} waLink=${waFallback} />`;
-  else if (s.step === 0) body = html`<${Welcome} onStart=${start} />`;
+  else if (s.step === 0) body = html`<${Welcome} s=${s} set=${set} onStart=${start} />`;
   else if (s.step === "nofit") body = html`<${NotEligible} s=${s} onBack=${back} />`;
   else if (s.step === "another") body = html`<${AnotherCar} onYes=${anotherCar} onBack=${back} />`;
   else {

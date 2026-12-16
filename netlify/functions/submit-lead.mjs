@@ -12,6 +12,8 @@ import { env, json, checkOrigin, hmac, sendCapi, clientIp } from "../lib/shared.
 
 const LIEN = { free: "הרכב בבעלותי וללא שעבוד", loan: "קיימת הלוואה או שעבוד על הרכב", unsure: "לא בטוח/ה" };
 const MIN_YEAR = 2011;
+const TRUCK_MIN_YEAR = 2014;   // keep in sync with CONFIG.truckMinYear in public/check/index.html
+const VEHICLES = { car: "רכב", truck: "משאית" };
 const MIN_LOAN = 12000;   // smallest loan Zebra advances — keep in sync with CONFIG.minLoan in public/check/index.html
 // existing loan: balance ≤ 50% of the car value, or at least ₪45,000 free — keep in sync with CONFIG.loanMaxShare / loanMinRoom
 const LOAN_MAX_SHARE = 0.5, LOAN_MIN_ROOM = 45000;
@@ -80,8 +82,9 @@ export default async (req) => {
   const fullName = str(b.full_name, 80);
   const email = str(b.email, 100).toLowerCase();
   const phone = String(b.phone || "").replace(/\D/g, "");
+  const vehicleType = b.vehicle_type === "truck" ? "truck" : "car";   // pages cached from before trucks send no type
   const yearNum = Number(b.vehicle_year);
-  const year = Number.isInteger(yearNum) && yearNum >= MIN_YEAR && yearNum <= new Date().getFullYear() + 1 ? String(yearNum) : "";
+  const year = Number.isInteger(yearNum) && yearNum >= (vehicleType === "truck" ? TRUCK_MIN_YEAR : MIN_YEAR) && yearNum <= new Date().getFullYear() + 1 ? String(yearNum) : "";
   const lien = LIEN[b.lien_status] ? b.lien_status : "";
   const value = money(b.vehicle_value);
   const balance = lien === "loan" ? money(b.existing_loan_balance) : null;
@@ -122,6 +125,8 @@ export default async (req) => {
     full_name: fullName,
     email,
     phone,
+    vehicle_type: vehicleType,
+    vehicle_type_label: VEHICLES[vehicleType],
     vehicle_year: year,
     vehicle_value: value,
     lien_status: lien,

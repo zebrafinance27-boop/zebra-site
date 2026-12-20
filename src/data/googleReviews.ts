@@ -7,6 +7,11 @@ export type GoogleReview = { name: string; rating: number; text: string[]; home?
 
 export const googleReviews: GoogleReview[] = [
   {
+    name: "אלי בידאני",
+    rating: 5,
+    text: ["שי זברה האחד והיחיד,תודה על כל ההשקעה  האדיבות  הסובלנות  וההקשבה  לצורכי הלקוח , תודה מקרב הלב. עוד לקוח מרוצה.❣️🙏"],
+  },
+  {
     name: "אייל טוינה",
     rating: 5,
     text: ["שירות מצוין לאורך כל הדרך. זמינות ומהירות."],

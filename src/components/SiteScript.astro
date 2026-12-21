@@ -231,10 +231,7 @@ function submitLead(){
 }
 
 /* גובה דינמי בעת שינוי גודל חלון */
-window.addEventListener("resize",()=>{const a=wizard&&wizard.querySelector(".screen.active");if(a)wizard.style.height="auto";});
-
-/* בעמוד שיש בו טופס משלו (מוצרים, מאמרים) – כפתורי "בדקו התאמה" בתפריט ובתחתית נשארים בעמוד ולא עוברים לדף הבית */
-if(wizard)document.querySelectorAll('a[href="/#lead"]').forEach(a=>a.setAttribute("href","#lead"));
+window.addEventListener("resize",()=>{const a=wizard.querySelector(".screen.active");if(a)wizard.style.height="auto";});
 
 function scrollToForm(){document.getElementById("lead").scrollIntoView({behavior:"smooth",block:"start"});}
 

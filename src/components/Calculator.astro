@@ -1,7 +1,8 @@
 ---
 // מחשבון הלוואה אינטראקטיבי — הערכה להמחשה בלבד
 // carOnly: בדף הבית מוצגת רק הלוואה כנגד רכב, בלי בחירת סוג
-const { carOnly = false } = Astro.props;
+// anyOnly: בעמוד הלוואה לכל מטרה (ברירות המחדל כבר מתאימות)
+const { carOnly = false, anyOnly = false } = Astro.props;
 const maxAmount = carOnly ? 500000 : 200000;
 const maxTerm = carOnly ? 100 : 120;
 ---
@@ -9,12 +10,12 @@ const maxTerm = carOnly ? 100 : 120;
   <div class="wrap">
     <div class="sec-head center reveal">
       <h2>בדקו הערכת החזר חודשי</h2>
-      <p>{carOnly ? "בחרו" : "בחרו סוג הלוואה,"} סכום, מספר תשלומים וריבית, ותראו הערכה מיידית.</p>
+      <p>{carOnly || anyOnly ? "בחרו" : "בחרו סוג הלוואה,"} סכום, מספר תשלומים וריבית, ותראו הערכה מיידית.</p>
     </div>
 
     <div class="calc reveal">
       <div class="calc-controls">
-        {!carOnly && <div class="calc-types" role="group" aria-label="סוג ההלוואה">
+        {!carOnly && !anyOnly && <div class="calc-types" role="group" aria-label="סוג ההלוואה">
           <button type="button" class="calc-type is-active" aria-pressed="true" data-max-amount="200000" data-max-term="120">לכל מטרה</button>
           <button type="button" class="calc-type" aria-pressed="false" data-max-amount="500000" data-max-term="100">כנגד רכב</button>
           <button type="button" class="calc-type" aria-pressed="false" data-max-amount="150000" data-max-term="96">בעלי עסקים</button>
@@ -45,7 +46,7 @@ const maxTerm = carOnly ? 100 : 120;
     </div>
 
     <p class="calc-disclaimer">
-      * ההערכה מחושבת לפי הריבית שבחרתם ומיועדת להמחשה כללית בלבד. {carOnly ? "בהלוואה כנגד רכב עד 500,000 ₪ ועד 100 תשלומים." : "הסכומים ומספרי התשלומים המרביים משתנים לפי סוג ההלוואה (100 תשלומים בהלוואה כנגד רכב בלבד)."} אין באמור הצעה או התחייבות למתן אשראי; הריבית, ההחזר והתנאים בפועל ייקבעו על-ידי הגוף המממן בכפוף לבדיקה ולאישור.
+      * ההערכה מחושבת לפי הריבית שבחרתם ומיועדת להמחשה כללית בלבד. {carOnly ? "בהלוואה כנגד רכב עד 500,000 ₪ ועד 100 תשלומים." : anyOnly ? "בהלוואה לכל מטרה עד 200,000 ₪ ועד 120 תשלומים." : "הסכומים ומספרי התשלומים המרביים משתנים לפי סוג ההלוואה (100 תשלומים בהלוואה כנגד רכב בלבד)."} אין באמור הצעה או התחייבות למתן אשראי; הריבית, ההחזר והתנאים בפועל ייקבעו על-ידי הגוף המממן בכפוף לבדיקה ולאישור.
     </p>
   </div>
 </section>

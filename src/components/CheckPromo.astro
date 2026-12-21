@@ -2,7 +2,14 @@
 // Entry point to the digital car-equity check (/check/).
 // variant="full": text + a static preview of the results dashboard (car page, car articles)
 // variant="band": one compact strip (home page, under the loan cards)
-const { variant = "full" } = Astro.props;
+const {
+  variant = "full",
+  points = [
+    "בלי לשלוח מסמכים ובלי תשלום מראש",
+    "משחקים עם הסכום ומספר התשלומים ורואים את ההחזר מתעדכן",
+    "נציג זברה ממשיך איתכם מהנתונים שכבר מילאתם",
+  ],
+} = Astro.props;
 const href = "/check/";
 ---
 {variant === "band" ? (
@@ -28,9 +35,7 @@ const href = "/check/";
         <h2 id="cpTitle">כמה כסף אפשר לקבל על הרכב שלכם?</h2>
         <p>עונים על 4 שאלות קצרות על הרכב, ומקבלים מיד תמונת מימון אישית: פוטנציאל המימון ברכב, שלוש חלופות החזר והחזר חודשי משוער.</p>
         <ul class="cp-points">
-          <li>בלי לשלוח מסמכים ובלי תשלום מראש</li>
-          <li>משחקים עם הסכום ומספר התשלומים ורואים את ההחזר מתעדכן</li>
-          <li>נציג זברה ממשיך איתכם מהנתונים שכבר מילאתם</li>
+          {points.map((p) => <li>{p}</li>)}
         </ul>
       </div>
 

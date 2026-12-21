@@ -1,40 +1,86 @@
 ---
 import Base from "../../layouts/Base.astro";
-import LeadForm from "../../components/LeadForm.astro";
-import RelatedArticles from "../../components/RelatedArticles.astro";
-import Steps from "../../components/Steps.astro";
 import CheckPromo from "../../components/CheckPromo.astro";
+import Partners from "../../components/Partners.astro";
+import Calculator from "../../components/Calculator.astro";
+import GoogleReviews from "../../components/GoogleReviews.astro";
+import Steps from "../../components/Steps.astro";
+import ArticleCard from "../../components/editorial/ArticleCard.astro";
+import { getEditorialItems } from "../../lib/editorial.js";
+import { Image } from "astro:assets";
+import founder from "../../assets/about/founder.jpg";
+import "../../styles/editorial.css";
 
 const faqs = [
-  { q: "תוך כמה זמן הכסף נכנס לחשבון בנק?", a: "תשובה ראשונית מתקבלת בתוך דקות, ובמקרים רבים הכסף בחשבון תוך 24 שעות, בכפוף לאישור הגוף המממן." },
-  { q: "כמה כסף אפשר לקבל?", a: "עד 100% משווי הרכב, בפריסה של עד 100 תשלומים. הסכום נקבע לפי שווי הרכב, המימון הקיים עליו ונתוני הלקוח." },
-  { q: "הרכב נשאר אצלי?", a: "כן. הרכב נשאר אצלכם ובבעלותכם, ואתם ממשיכים להשתמש בו כרגיל לאורך כל תקופת ההלוואה." },
+  { q: "תוך כמה זמן מקבלים תשובה?", a: "לרוב מקבלים תשובה ראשונית תוך דקות בודדות מרגע מילוי השאלון. נציג חוזר אליכם עם הצעה מותאמת בהקדם." },
+  { q: "מתי הכסף מגיע לחשבון?", a: "בהלוואה כנגד רכב הכסף מגיע לרוב תוך 24 שעות מרגע האישור והשלמת המסמכים, בכפוף לגוף המממן." },
+  { q: "כמה כסף אפשר לקבל כנגד הרכב?", a: "עד 500,000 ₪ ועד 100% משווי הרכב. הסכום בפועל נקבע לפי שווי הרכב, המימון הקיים עליו ונתוני הלקוח, בכפוף לאישור הגוף המממן." },
+  { q: "מהם תנאי ההחזר?", a: "אפשר לפרוס עד 100 תשלומים. הפריסה בפועל נקבעת מול הגוף המממן, ואנחנו מתאימים אותה לתקציב שלכם." },
+  { q: "מה זה \"הלוואה כנגד הרכב\"?", a: "מקבלים מימון על בסיס שווי הרכב שבבעלותכם, בלי למסור את הרכב או את המפתחות, וממשיכים להשתמש בו כרגיל." },
   { q: "יש על הרכב מימון קיים. אפשר בכל זאת?", a: "כן, כל עוד המימון הקיים הוא עד 50% משווי הרכב." },
-  { q: "היו לי בעיות בבנק. אפשר בכל זאת?", a: "כן, ההלוואה מתאימה גם למי שהייתה לו היסטוריה בעייתית מול הבנק. הסכום והתנאים נקבעים לפי שווי הרכב ובכפוף לאישור הגוף המממן." },
-  { q: "אילו מסמכים צריך עבור ההלוואה?", a: "תעודת זהות, רישיון רכב ואישור ניהול חשבון בנק." },
-  { q: "אפשר לסגור את ההלוואה לפני הזמן?", a: "כן. אפשר לסגור את ההלוואה בכל רגע נתון, באופן חלקי או מלא." },
-  { q: "אני יכול למכור את הרכב?", a: "כן, אפשר למכור את הרכב בכל רגע נתון. במעמד המכירה סוגרים את יתרת ההלוואה." },
-  { q: "הרכב שלי בליסינג. אפשר?", a: "בדרך כלל לא, כי רכב בליסינג רשום על שם חברת הליסינג ולא על שמכם." },
-  { q: "יש לי הלוואת בלון על הרכב. אפשר למחזר אותה?", a: "כן. אפשר למחזר הלוואה קיימת על הרכב, כולל בלון. הגוף החדש סוגר ישירות את ההלוואה הקיימת." },
+  { q: "היו לי בעיות בבנק. אפשר בכל זאת?", a: "הלוואה כנגד רכב מתאימה גם למי שהייתה לו היסטוריה בעייתית מול הבנק. הסכום והתנאים נקבעים לפי שווי הרכב ובכפוף לאישור הגוף המממן." },
+  { q: "אילו מסמכים צריך להלוואה כנגד רכב?", a: "תעודת זהות, רישיון רכב ואישור ניהול חשבון בנק." },
+  { q: "אפשר לסגור את ההלוואה כנגד הרכב לפני הזמן?", a: "כן. אפשר לסגור את ההלוואה לפני הזמן, באופן חלקי או מלא. יש גופי מימון שגובים עמלת פירעון מוקדם, ולכן כדאי לבדוק זאת לפני החתימה." },
+  { q: "אפשר למכור רכב שיש עליו הלוואה פעילה?", a: "כן, בתיאום עם חברת המימון. במסגרת המכירה מסדירים את יתרת ההלוואה והשעבוד מוסר." },
+  { q: "מה קובע את הריבית?", a: "הריבית נקבעת על ידי הגוף המממן לפי נתוני הלקוח, הרכב, סכום ההלוואה ותקופת ההחזר. לפני שחותמים כדאי לבדוק את הריבית ואת סכום ההחזר הכולל." },
+  { q: "צריך ביטוח מקיף לרכב?", a: "לא תמיד. דרישות הביטוח משתנות בין גופי המימון ובהתאם לסכום ההלוואה." },
+  { q: "הרכב רשום על שני בעלים. אפשר?", a: "אפשר לבדוק. לרוב שני הבעלים חותמים כלווים, או שאחד חותם כלווה והשני כערב. אפשרות נוספת היא להסיר בעלים לפני קבלת ההלוואה." },
+  { q: "אני עצמאי. צריך מסמכים נוספים?", a: "הבדיקה מתחילה עם אותם שלושה מסמכים כמו לשכירים. הגוף המממן רשאי לבקש מסמכים נוספים לפי המקרה." },
+  { q: "יש לי תיק בהוצאה לפועל. אפשר לבדוק?", a: "כשיש תיק פתוח אחד אפשר לבדוק הלוואה כנגד רכב. כשיש כמה תיקים בודקים כל מקרה לגופו, והאישור תלוי בגוף המממן." },
+  { q: "החשבון שלי מוגבל או שאני בהליך חדלות פירעון. אפשר?", a: "לא. המסלול אינו מתאים לחשבון בנק מוגבל או להליך חדלות פירעון." },
+  { q: "הרכב בליסינג או עם הלוואת בלון. אפשר?", a: "רכב בליסינג בדרך כלל לא מתאים, כי הוא רשום על שם חברת הליסינג. הלוואת בלון על רכב שבבעלותכם אפשר לבדוק למחזר." },
+  { q: "כמה עולה לבדוק התאמה?", a: "בדיקת ההתאמה חינם ובלי התחייבות. שכר הטרחה משולם רק אחרי שההלוואה אושרה והכסף נכנס לחשבון, בלי דמי פתיחת תיק ובלי תשלום מראש." },
+  { q: "האם זברה נותנת את ההלוואה?", a: "לא. זברה היא מתווכת: משווים בין גופי מימון ומייצגים אתכם מולם. ההלוואה עצמה ניתנת על ידי הגוף המממן, ואישורה ותנאיה כפופים לבדיקתו." },
 ];
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
+
+// פרטי העסק בפורמט שמנועי חיפוש קוראים. אותם פרטים שמופיעים בתחתית האתר.
+const businessSchema = {
+  "@context": "https://schema.org",
+  "@type": "FinancialService",
+  name: "זברה פיננסים",
+  url: "https://zebra-finance.co.il/",
+  image: "https://zebra-finance.co.il/icon-512.png",
+  telephone: "+972-54-599-5519",
+  address: { "@type": "PostalAddress", streetAddress: "כיכר מאירהוף 4", addressLocality: "חיפה", addressCountry: "IL" },
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "09:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "08:30", closes: "12:00" },
+  ],
+};
+
+// מאמרים נבחרים לדף הבית, בסדר הזה
+const HOME_ARTICLES = ["car-lien-loan", "car-loan-low-credit-score", "car-lien-comprehensive-insurance", "car-loan-joint-ownership", "luxury-car-loan", "car-loan-between-jobs"];
+
+// מצבים נפוצים, כל אחד עם קישור למאמר שמרחיב
+const cases = [
+  ["עצמאים", "כשהשומה לא משקפת את ההכנסה בפועל, הרכב יכול לחזק את הבקשה.", "/blog/car-loan-self-employed/"],
+  ["רכב עם מימון קיים", "הלוואה חדשה סוגרת את היתרה ומעבירה לכם את ההפרש.", "/blog/car-loan-existing-lien/"],
+  ["בלון שמגיע לסופו", "אפשר לבדוק מחזור של התשלום הגדול שנשאר בסוף העסקה.", "/blog/car-balloon-loan-refinance/"],
+  ["תיק בהוצאה לפועל", "בדיקה אם אפשר לסגור את החוב בעזרת הרכב ולהסיר עיקולים.", "/blog/close-execution-file-car-loan/"],
+  ["פנסיונרים", "כשההכנסה היא קצבה, הלוואה כנגד רכב היא אחד המסלולים לבדיקה.", "/blog/car-loan-pensioners/"],
+  ["ביקשו מכם ערב", "הרכב יכול לשמש בטוחה במקום ערב, בכפוף לאישור.", "/blog/car-loan-vs-regular-loan/"],
+];
+const editorial = await getEditorialItems();
+const homeArticles = HOME_ARTICLES.map((slug) => editorial.find((i) => i.slug === slug)).filter(Boolean);
 ---
 <Base
-  title="הלוואה בשעבוד רכב: הרכב נשאר אצלכם | זברה"
-  description="הלוואה בשעבוד רכב עד 100% משווי הרכב ועד 100 תשלומים. הרכב נשאר אצלכם, גם עם מימון קיים. תשובה ראשונית בתוך דקות. בלי תשלום מראש."
+  title="הלוואה כנגד שעבוד רכב עד 500,000 ₪ | זברה פיננסים"
+  description="הלוואה כנגד שעבוד רכב עד 500,000 ₪ ועד 100 תשלומים, והרכב נשאר אצלכם. משווים בשבילכם מול כ־30 גופי מימון, בלי עמלות מראש."
   checkCta={true}
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(businessSchema)} />
 
   <section class="page-hero biz-hero biz-hero-full">
     <div class="wrap biz-hero-grid biz-hero-wide">
       <div class="biz-hero-text">
-        <h1>הלוואה בשעבוד רכב (כנגד הרכב)</h1>
-        <p>מקבלים מימון על בסיס שווי הרכב, וממשיכים לנסוע בו כרגיל.</p>
+        <h1>הלוואה כנגד שעבוד רכב עד 500,000 ₪ <br />והרכב נשאר אצלכם</h1>
+        <p>עם כ-30 גופי מימון וליווי מקצועי, אנחנו עוזרים לכם לקבל הלוואה כנגד הרכב שבבעלותכם, בתנאים שמתאימים לכם.</p>
         <a class="btn biz-check-btn" href="/check/">בדקו כמה תקבלו על הרכב</a>
         <span class="biz-for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>עד 100% משווי הרכב · עד 100 תשלומים</span>
       </div>
@@ -64,65 +110,187 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap prose">
-      <h2>מימון על בסיס שווי הרכב</h2>
-      <p>הלוואה בשעבוד רכב (נקראת גם הלוואה כנגד רכב) מאפשרת לכם לקבל מימון של עד 100% משווי הרכב שבבעלותכם, בכפוף לנתונים שלכם ושל הרכב. והכי חשוב: <strong>הרכב נשאר אצלכם ובבעלותכם</strong>. אתם ממשיכים להשתמש ברכב בדיוק כרגיל לאורך כל תקופת ההלוואה.</p>
-
-      <h2>למי זה מתאים?</h2>
-      <ul>
-        <li>בעלי רכב פרטי משנת 2012 ומעלה, הרשום על שמכם.</li>
-        <li>מי שזקוק למימון מהיר לכל מטרה.</li>
-        <li>גם אם קיים מימון על הרכב (עד 50% משוויו).</li>
-        <li>מי שרוצה למחזר הלוואה קיימת על הרכב, כולל הלוואת בלון. הגוף החדש סוגר ישירות את ההלוואה הקיימת.</li>
-        <li>שכירים ועצמאים, עם אותם מסמכים בדיוק.</li>
-        <li>גם מי שהייתה לו היסטוריה בעייתית מול הבנק.</li>
-      </ul>
-
-      <h2>מתי הלוואה בשעבוד רכב לא מתאימה?</h2>
-      <ul>
-        <li>רכב בליסינג: בדרך כלל לא מתאים, כי הרכב רשום על שם חברת הליסינג.</li>
-        <li>רכב שרשום על שם אדם אחר.</li>
-        <li>רכב פרטי משנה שקודמת ל-2012.</li>
-        <li>כשההחזר החודשי לא מסתדר בתקציב שלכם. במקרה כזה עדיף לבדוק פריסה ארוכה יותר או סכום נמוך יותר, או לוותר.</li>
-      </ul>
+<section class="block hm-car">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>כמה אפשר לקבל, ולמי זה מתאים?</h2>
+      <p>מקבלים מימון על בסיס שווי הרכב שבבעלותכם, וממשיכים לנסוע בו כרגיל.</p>
     </div>
-  </section>
-
-  <CheckPromo />
-
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">מה צריך כדי להתחיל?</h2>
-      <div class="biz-docs">
-        <div class="biz-ic biz-ic-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.7-2.3 3-2.3s2.5.8 3 2.3"/><path d="M14 10h4M14 13h4"/></svg></div>
-        <div>
-          <h3>3 מסמכים בלבד</h3>
-          <p>תעודת זהות, רישיון רכב ואישור ניהול חשבון בנק.</p>
-        </div>
+    <ul class="hm-nums reveal">
+      <li><strong>עד 500,000 ₪</strong><span>סכום ההלוואה</span></li>
+      <li><strong>עד 100%</strong><span>משווי הרכב</span></li>
+      <li><strong>עד 100</strong><span>תשלומים</span></li>
+      <li><strong>2012 ומעלה</strong><span>שנתון הרכב</span></li>
+    </ul>
+    <div class="hm-cols reveal">
+      <div>
+        <h3>למי זה מתאים?</h3>
+        <ul>
+          <li>בעלי רכב פרטי משנת 2012 ומעלה, הרשום על שמכם.</li>
+          <li>שכירים ועצמאים, עם אותם מסמכים.</li>
+          <li>גם כשקיים מימון על הרכב, עד 50% משוויו.</li>
+          <li>מי שרוצה למחזר הלוואה על הרכב, כולל בלון.</li>
+          <li>גם מי שהייתה לו היסטוריה בעייתית מול הבנק.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>מה צריך להביא?</h3>
+        <p>תעודת זהות, רישיון רכב ואישור ניהול חשבון בנק.</p>
       </div>
     </div>
-  </section>
+    <p class="hm-note">הסכום, התנאים והאישור נקבעים על ידי הגוף המממן. אי-עמידה בהחזרים עלולה להביא למימוש הרכב.</p>
+  </div>
+</section>
 
-  <Steps />
+<div id="lead"><CheckPromo points={["ללא התחייבות לתהליך", "מקבלים 3 מסלולי הלוואות בסיום התהליך", "הכסף נכנס אליכם לחשבון תוך 24 שעות, ובמקרים רבים הרבה יותר מהר"]} /></div>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">שאלות נפוצות</h2>
-      <div class="faq biz-faq">
-        {faqs.map((f) => (
-          <details class="faq-item"><summary>{f.q}<span class="fq-ic"></span></summary><div class="faq-a">{f.a}</div></details>
-        ))}
-      </div>
+<section class="block">
+  <div class="wrap biz-wrap prose">
+    <h2>איך עובדת הלוואה כנגד שעבוד רכב?</h2>
+    <p>רבים מכירים הלוואה לקניית רכב. אבל פחות ידוע שאפשר לקבל הלוואה גם על רכב שכבר נמצא בבעלותכם. גוף המימון מעניק לכם את הכסף, והרכב משמש בטוחה להחזר. אתם ממשיכים לנסוע בו, הוא נשאר בבעלותכם, ואת ההלוואה משלמים בתשלומים חודשיים כמו הלוואה רגילה.</p>
+    <p>הכסף לא חייב לשמש לרכב. בהתאם לתנאי ההלוואה אפשר להשתמש בו לסגירת התחייבויות, לכיסוי המינוס, לשיפוץ, לטיפול רפואי, להוצאות משפחתיות, ואפילו לתזרים בעסק.</p>
+    <h3>מה המשמעות של שעבוד?</h3>
+    <p>השעבוד לא הופך את גוף המימון לבעלים של הרכב. תמיד תהיה לכם האפשרות לסגור את ההלוואה לפני הזמן, אבל צריך לקחת בחשבון שיש גופי מימון שיבקשו עמלת פירעון מוקדם. בנוסף, אם תרצו למכור את הרכב כשיש עליו הלוואה פעילה, עדיין אפשר לעשות זאת בתיאום עם חברת המימון. <a href="/blog/car-lien-guide/">כך בודקים ומסירים שעבוד</a>.</p>
+
+    <h2>הלוואה כנגד רכב או הלוואה רגילה?</h2>
+    <div class="hm-table">
+      <table>
+        <thead><tr><th></th><th>כנגד רכב</th><th>הלוואה רגילה</th></tr></thead>
+        <tbody>
+          <tr><th>בטוחה</th><td>הרכב שבבעלותכם</td><td>בלי הרכב, ולעיתים נדרש ערב</td></tr>
+          <tr><th>על מה מסתמכים</th><td>שווי הרכב ויכולת ההחזר</td><td>בעיקר הנתונים הפיננסיים ויכולת ההחזר</td></tr>
+          <tr><th>מכירת הרכב</th><td>מחייבת סגירת יתרה והסרת שעבוד</td><td>אין מגבלה בגלל ההלוואה</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+    <p><a href="/blog/car-loan-vs-regular-loan/">להשוואה המלאה בין שני המסלולים</a></p>
 
-  <RelatedArticles category="car" />
+    <h2>ממה נקבע הסכום שתקבלו?</h2>
+    <p>עד 500,000 ₪ ועד 100% משווי הרכב, אבל שני אנשים עם אותו דגם יכולים לקבל הצעות שונות. אלה הדברים שמשפיעים:</p>
+    <ul>
+      <li><strong>שווי הרכב:</strong> דגם, שנת ייצור ורמת גימור. לכל גוף מימון מדיניות הערכה משלו.</li>
+      <li><strong>מימון קיים:</strong> ככל שהיתרה על הרכב נמוכה יותר, נשאר לכם יותר.</li>
+      <li><strong>יכולת ההחזר:</strong> הכנסות, התחייבויות, התנהלות בבנק ונתוני אשראי.</li>
+    </ul>
+    <p><strong>דוגמה להמחשה בלבד:</strong> רכב בשווי 100,000 ₪, יתרת הלוואה של 30,000 ₪, ואישור להלוואה חדשה של 80,000 ₪. אחרי סגירת היתרה נשארים 50,000 ₪.</p>
+  </div>
+</section>
 
-  <LeadForm />
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>דוגמאות למצבים שבהם זה יכול לעזור</h2>
+      <p>אלה רק כמה דוגמאות. אם המצב שלכם לא מופיע כאן, אפשר עדיין לבדוק.</p>
+    </div>
+    <div class="hm-cases">
+      {cases.map(([title, text, href]) => <a class="hm-case" href={href}><h3>{title}</h3><p>{text}</p><span>לקריאה ←</span></a>)}
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap biz-wrap prose">
+    <h2>מה בודקים לפני שחותמים?</h2>
+    <ul>
+      <li>הריבית וסוג הריבית, ואם יש הצמדה.</li>
+      <li>תקופת ההלוואה וההחזר החודשי. פריסה ארוכה מקטינה את ההחזר, אבל בדרך כלל מגדילה את הריבית הכוללת.</li>
+      <li>סכום ההחזר הכולל והעלויות הנלוות.</li>
+      <li>תנאי הפירעון המוקדם.</li>
+    </ul>
+    <p>אצל זברה שכר הטרחה משולם רק אחרי שההלוואה אושרה והכסף נכנס לחשבון, בלי דמי פתיחת תיק ובלי תשלום מראש.</p>
+  </div>
+</section>
+
+<section class="block hm-who">
+  <div class="wrap hm-who-grid reveal">
+    <Image src={founder} alt="שי נפתלי, מייסד זברה" widths={[280, 480]} sizes="(max-width: 640px) 60vw, 240px" format="webp" class="hm-who-img" />
+    <div>
+      <h2>מאחורי כל בקשה יש אנשים.</h2>
+      <p>הקמנו את זברה מתוך אמונה שלכל אדם שמקבל החלטה פיננסית מגיע להבין את האפשרויות שעומדות בפניו.</p>
+      <p>המטרה שלנו היא להיות בצד שלכם, להסביר את הדברים כמו שהם וללוות אתכם לאורך הדרך.</p>
+      <p class="hm-sign"><strong>שי נפתלי</strong>, מייסד זברה</p>
+      <a href="/about/">עוד עלינו ←</a>
+    </div>
+  </div>
+</section>
+
+<Steps />
+
+<Partners />
+
+<Calculator carOnly />
+
+
+<section class="block zh-faq" style="background:var(--paper);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>כל מה שרציתם לדעת</h2>
+    </div>
+    <div class="faq reveal">
+      {faqs.map((f) => (
+        <details class="faq-item"><summary>{f.q}<span class="fq-ic"></span></summary><div class="faq-a">{f.a}</div></details>
+      ))}
+    </div>
+  </div>
+</section>
+
+
+<section class="block hm-articles">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>מדריכים על הלוואה כנגד רכב</h2>
+    </div>
+    <div class="ed-grid">
+      {homeArticles.map((it) => <ArticleCard item={it} reveal={false} sizes="(max-width: 640px) 46vw, (max-width: 1100px) 46vw, 380px" />)}
+    </div>
+    <div class="hm-actions"><a class="btn btn-line" href="/blog/">לכל המאמרים</a></div>
+  </div>
+</section>
+
+<GoogleReviews />
+
+
 </Base>
 
 <style>
   .biz-check-btn { display: inline-flex; margin-top: 18px; text-decoration: none; }
   @media (max-width: 720px) { .biz-check-btn { padding: 12px 18px; font-size: .95rem; margin-top: 12px; } }
+  .hm-table { overflow-x: auto; }
+  .hm-table table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
+  .hm-table th, .hm-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: start; vertical-align: top; }
+  .hm-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .hm-case { display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; text-decoration: none; color: inherit; }
+  .hm-case h3 { margin: 0 0 8px; }
+  .hm-case p { margin: 0 0 10px; line-height: 1.6; }
+  .hm-case span { font-weight: 700; color: var(--green-deep); }
+  @media (max-width: 900px) { .hm-cases { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .hm-cases { grid-template-columns: 1fr; } .hm-table table { font-size: .82rem; } .hm-table th, .hm-table td { padding: 8px 6px; } }
+  .hm-nums { list-style: none; margin: 0 auto 32px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 920px; }
+  .hm-nums li { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 10px; text-align: center; }
+  .hm-nums strong { display: block; font-size: clamp(1.15rem, 2.4vw, 1.6rem); }
+  .hm-nums span { font-size: .9rem; opacity: .75; }
+  .hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 920px; margin: 0 auto; }
+  .hm-cols h3 { margin: 0 0 10px; }
+  .hm-cols ul { margin: 0 0 20px; padding-inline-start: 20px; line-height: 1.9; }
+  .hm-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+  .hm-actions a { text-decoration: none; }
+  .hm-note { text-align: center; font-size: .85rem; opacity: .7; margin-top: 16px; }
+  .hm-who-grid { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: center; max-width: 820px; }
+  .hm-who-grid :global(.hm-who-img) { width: 100%; height: auto; border-radius: 20px; }
+  .hm-who h2 { margin: 0 0 14px; }
+  .hm-who p { margin: 0 0 12px; line-height: 1.7; }
+  .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: span 4; }
+  @media (max-width: 1000px) { .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: span 6; } }
+  @media (max-width: 640px) {
+    .hm-articles .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+    .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: auto; min-width: 0; }
+    .hm-articles .ed-grid :global(p), .hm-articles .ed-grid :global(.ed-tag), .hm-articles .ed-grid :global(.ed-meta), .hm-articles .ed-grid :global(.ed-more) { display: none; }
+    .hm-articles .ed-grid :global(h3) { font-size: .95rem; line-height: 1.35; }
+  }
+  @media (max-width: 720px) {
+    .hm-nums { grid-template-columns: repeat(2, 1fr); }
+    .hm-cols { grid-template-columns: 1fr; gap: 8px; }
+    .hm-who-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .hm-who-grid :global(.hm-who-img) { max-width: 220px; }
+  }
 </style>

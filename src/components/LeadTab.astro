@@ -10,8 +10,8 @@ const label = check ? "בדיקת מימון לרכב" : "השאירו פרטי�
 
 {mobile && (
   <nav class="zb-bar" id="zbBar" aria-label="יצירת קשר מהירה">
-    <a class="zb-bar-ic" id="barCall" href="tel:0545995519" aria-label="חייגו אלינו"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-    <a class="zb-bar-ic zb-bar-wa" id="barWa" href="https://wa.me/972545995519" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 27l6.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7.9.9-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2C5.8 9.4 10.4 4.8 16 4.8S26.2 9.4 26.2 15 21.6 24.8 16 24.8zm5.6-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg></a>
+    <a class="zb-bar-ic" id="barCall" href="tel:0545995519"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>חיוג</span></a>
+    <a class="zb-bar-ic zb-bar-wa" id="barWa" href="https://wa.me/972545995519" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 27l6.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7.9.9-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2C5.8 9.4 10.4 4.8 16 4.8S26.2 9.4 26.2 15 21.6 24.8 16 24.8zm5.6-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg><span>וואטסאפ</span></a>
     <a class="zb-bar-cta" href={href} data-lead-cta>{check ? "בדקו כמה תקבלו" : "בדקו התאמה"}</a>
   </nav>
 )}
@@ -77,34 +77,37 @@ const label = check ? "בדיקת מימון לרכב" : "השאירו פרטי�
   @media (max-width: 640px) { .zb-lead-tab { display: none; } }
   @media (max-width: 900px) {
     :global(body:has(.zb-bar) .zb-lead-tab) { display: none; }   /* בטאבלט הלשונית מסתירה טקסט */
+    /* סרגל צף וקומפקטי: לא נמתח לרוחב המסך, גם לא בטאבלט */
     .zb-bar {
-      position: fixed; inset: auto 0 0 0; z-index: 58;
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
-      background: #fff; border-top: 1px solid var(--line);
-      transition: transform .25s cubic-bezier(.16,1,.3,1), visibility .25s;
+      position: fixed; z-index: 58; inset-inline: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+      max-width: 372px; margin-inline: auto;
+      display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 4px;
+      padding: 6px; border-radius: 20px;
+      background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 14px 34px -12px rgba(20,32,24,.34), 0 2px 6px rgba(20,32,24,.06);
+      transition: transform .28s cubic-bezier(.16,1,.3,1), visibility .28s;
     }
-    .zb-bar-off { transform: translateY(110%); visibility: hidden; }
+    .zb-bar-off { transform: translateY(calc(100% + 30px)); visibility: hidden; }
     .zb-bar-ic {
-      flex: none; width: 48px; height: 48px; border-radius: 12px;
-      display: grid; place-items: center; background: var(--tint);
+      height: 48px; border-radius: 14px; color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: .75rem; font-weight: 600; line-height: 1;
     }
-    .zb-bar-ic :global(svg) { width: 23px; height: 23px; fill: none; stroke: var(--green-darker); stroke-width: 2; }
-    .zb-bar-wa { background: #25d366; }
-    .zb-bar-wa :global(svg) { width: 26px; height: 26px; fill: #fff; stroke: none; }
+    .zb-bar-ic:active { background: var(--tint); }
+    .zb-bar-ic :global(svg) { width: 21px; height: 21px; fill: none; stroke: var(--green-darker); stroke-width: 2; }
+    .zb-bar-wa :global(svg) { width: 23px; height: 23px; margin-block: -1px; fill: #1fa855; stroke: none; }
     .zb-bar-cta {
-      flex: 1; height: 48px; border-radius: 12px; display: grid; place-items: center;
-      background: var(--green-deep); color: #fff; font-weight: 800; font-size: 1.05rem;
+      height: 48px; padding-inline: 24px; border-radius: 14px; display: grid; place-items: center; white-space: nowrap;
+      background: var(--green-deep); color: #fff; font-weight: 700; font-size: 1rem;
     }
-    :global(body:has(.zb-bar)) { --zb-bar: calc(67px + env(safe-area-inset-bottom)); }
+    .zb-bar-cta:active { background: var(--green-darker); }
+    @media (max-width: 350px) { .zb-bar-cta { padding-inline: 16px; font-size: .94rem; } }
+    :global(body:has(.zb-bar)) { --zb-bar: calc(72px + env(safe-area-inset-bottom)); }
     :global(body:has(.zb-bar) .floaters) { display: none; }
     :global(body:has(.zb-bar) footer.ft) { padding-bottom: calc(var(--zb-bar) + 16px); }
     /* מקלדת פתוחה: הסרגל לא עולה מעליה */
     :global(body:has(input:not([type="range"]):focus, textarea:focus) .zb-bar) { display: none; }
     :global(html.a11y-contrast .zb-bar) { background: #111; }
-  }
-  @media (min-width: 641px) and (max-width: 900px) {
-    :global(body:has(.zb-bar) .zb-a11y-btn) { margin-bottom: 72px; }   /* כפתור הנגישות מעל הסרגל */
   }
   @media (prefers-reduced-motion: reduce) {
     .zb-lead-tab, .zb-bar { transition: none; }

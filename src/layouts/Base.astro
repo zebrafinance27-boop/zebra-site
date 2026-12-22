@@ -14,7 +14,7 @@ const {
   type = "website",
   checkCta = false,   // car pages: the floating CTA leads to the digital car check (/check/)
   noCta = false,      // true: a page with no lead-capture elements (about)
-  mobileTab = true,   // false: hide the floating bottom button on phones (home page + articles); the desktop side tab stays
+  mobileTab = true,   // false: no bottom contact bar on phones (articles); the desktop side tab stays
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);

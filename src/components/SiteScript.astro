@@ -85,11 +85,11 @@ const tracking = (function(){
 /* ----- חיווט פרטי קשר ----- */
 (function(){
   const tel="tel:"+CONFIG.phone;
-  ["hdrPhone","hdrCallM","heroCall","footPhone","fabCall","contactCall"].forEach(id=>{const e=document.getElementById(id);if(e)e.href=tel;});
+  ["hdrPhone","hdrCallM","heroCall","footPhone","fabCall","barCall","contactCall"].forEach(id=>{const e=document.getElementById(id);if(e)e.href=tel;});
   const pretty=CONFIG.phone.replace(/(\d{3})(\d{3})(\d{0,4})/,"$1-$2-$3");
   const fp=document.getElementById("footPhone");if(fp)fp.lastChild.textContent=pretty;
   const wa="https://wa.me/"+CONFIG.whatsapp;
-  ["fabWa","footWa"].forEach(id=>{const e=document.getElementById(id);if(e)e.href=wa;});
+  ["fabWa","barWa","footWa"].forEach(id=>{const e=document.getElementById(id);if(e)e.href=wa;});
 })();
 
 /* ----- מנוע השאלון המדורג ----- */
@@ -124,9 +124,11 @@ function restart(){stack=[];Object.keys(picked).forEach(k=>delete picked[k]);wiz
 /* בחירה עם משוב קצר ואז מעבר */
 function pick(el,then){el.classList.add("sel");setTimeout(()=>{then();el.classList.remove("sel");},180);}
 
-/* Q0: loan type. Any purpose / car continue to the existing questions; business has its own track */
+/* Q0: loan type. Any purpose / car continue to the existing questions; business has its own track;
+   property goes straight to the contact details (same as answering "property" in Q1) */
 function answerQ0(v,el){picked.q0={key:v,question:qText("q0"),answer:aText(el)};pick(el,()=>{
   if(v==="business")nav("b1",40);
+  else if(v==="property")nav("details",85);
   else nav("q1",45);
 });}
 /* Business track: b1 type -> b2 years active -> b3 returns -> details (returns do not block) */
@@ -171,7 +173,7 @@ function submitLead(){
   if(picked.q0) qa[picked.q0.question]=picked.q0.answer;
   if(picked.q0&&picked.q0.key==="business"){
     ["b1","b2","b3"].forEach(k=>{ if(picked[k]) qa[picked[k].question]=picked[k].answer; });
-  }else{
+  }else if(!(picked.q0&&picked.q0.key==="property")){
     if(picked.q1) qa[picked.q1.question]=picked.q1.answer;
     if(picked.q1&&picked.q1.key==="vehicle"&&picked.q2) qa[picked.q2.question]=picked.q2.answer;
     if(picked.q1&&picked.q1.key==="none"&&picked.q3) qa[picked.q3.question]=picked.q3.answer;

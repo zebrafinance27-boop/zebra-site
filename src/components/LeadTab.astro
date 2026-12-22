@@ -1,59 +1,38 @@
 ---
 // דסקטופ: לשונית אנכית צמודה לקצה ימין.
-// מובייל: כפתור צף צמוד לתחתית בסגנון ה-CTA של ההדר, שמופיע רק אחרי שגוללים מעבר לטופס (#lead).
-// check=true (car page + car articles): the tab leads to the digital car check (/check/) instead of the form.
-const { check = false, mobile = true } = Astro.props;   // mobile=false: no floating bottom button on phones
-const cls = "zb-lead-tab" + (mobile ? "" : " lt-no-mobile");
+// מובייל וטאבלט: סרגל קבוע בתחתית (חיוג, וואטסאפ, בדיקת התאמה). נעלם כשהטופס (#lead) על המסך או כשמקלידים.
+// check=true (car page + car articles): the CTA leads to the digital car check (/check/) instead of the form.
+const { check = false, mobile = true } = Astro.props;   // mobile=false: no bottom bar on phones
+const href = check ? "/check/" : "#lead";
+const label = check ? "בדיקת מימון לרכב" : "השאירו פרטים";
 ---
-{check ? (
-  <a id="zbLeadTab" class={cls} href="/check/" data-check="1" aria-label="בדיקת מימון לרכב">
-    <span class="lt-side">בדיקת מימון לרכב</span>
-    <span class="lt-pill">בדקו כמה תקבלו על הרכב</span>
-  </a>
-) : (
-  <a id="zbLeadTab" class={cls} href="#lead" aria-label="בדקו התאמה">
-    <span class="lt-side">השאירו פרטים</span>
-    <span class="lt-pill">בדקו התאמה תוך 30 שניות</span>
-  </a>
+<a class="zb-lead-tab" href={href} data-lead-cta>{label}</a>
+
+{mobile && (
+  <nav class="zb-bar" id="zbBar" aria-label="יצירת קשר מהירה">
+    <a class="zb-bar-ic" id="barCall" href="tel:0545995519"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>חיוג</span></a>
+    <a class="zb-bar-ic zb-bar-wa" id="barWa" href="https://wa.me/972545995519" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 27l6.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7.9.9-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2C5.8 9.4 10.4 4.8 16 4.8S26.2 9.4 26.2 15 21.6 24.8 16 24.8zm5.6-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg><span>וואטסאפ</span></a>
+    <a class="zb-bar-cta" href={href} data-lead-cta>{check ? "בדקו כמה תקבלו" : "בדקו התאמה"}</a>
+  </nav>
 )}
 
 <script is:inline>
   (function () {
-    var t = document.getElementById("zbLeadTab");
-    if (!t) return;
-
-    // לחיצה: גלילה לטופס באותו עמוד, או הפניה לדף הבית אם אין טופס
-    t.addEventListener("click", function (e) {
-      if (t.dataset.check) return;      // plain link to /check/
-      var target = document.getElementById("lead");
-      e.preventDefault();
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        var first = target.querySelector("input, textarea, button");
-        if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 600);
-      } else {
-        window.location.href = "/#lead";
-      }
-    });
-
-    // הצגה במובייל רק אחרי שעוברים את הטופס בגלילה (בדסקטופ הלשונית גלויה תמיד)
     var lead = document.getElementById("lead");
-    var ticking = false;
-    function update() {
-      ticking = false;
-      var show;
-      if (lead) {
-        var r = lead.getBoundingClientRect();
-        show = r.bottom < 0;            // הטופס נגלל אל מעל לראש המסך
-      } else {
-        show = window.scrollY > window.innerHeight * 0.8; // עמוד ללא טופס — אחרי גלילה
-      }
-      t.classList.toggle("zb-show", show);
-    }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    update();
+    // לחיצה: גלילה לטופס באותו עמוד, או הפניה לדף הבית אם אין טופס
+    document.querySelectorAll('[data-lead-cta][href="#lead"]').forEach(function (t) {
+      t.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!lead) { window.location.href = "/#lead"; return; }
+        lead.scrollIntoView({ behavior: "smooth", block: "start" });
+        var first = lead.querySelector(".screen.active input, .screen.active button");
+        if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 600);
+      });
+    });
+    // הסרגל לא מסתיר את הטופס בזמן שממלאים אותו
+    var bar = document.getElementById("zbBar"), form = lead && (lead.querySelector(".wz-card") || lead);
+    if (bar && form && window.IntersectionObserver)
+      new IntersectionObserver(function (es) { bar.classList.toggle("zb-bar-off", es[es.length - 1].isIntersecting); }, { rootMargin: "0px 0px -25% 0px" }).observe(form);
   })();
 </script>
 
@@ -74,7 +53,6 @@ const cls = "zb-lead-tab" + (mobile ? "" : " lt-no-mobile");
     letter-spacing: .03em;
     padding: 20px 10px;
     border-radius: 14px 0 0 14px;
-    box-shadow: -10px 0 26px -12px rgba(76,138,36,.85);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -92,43 +70,45 @@ const cls = "zb-lead-tab" + (mobile ? "" : " lt-no-mobile");
     padding-right: 15px;
     box-shadow: -14px 0 30px -12px rgba(76,138,36,.95);
   }
-  .lt-pill { display: none; }
 
-  /* ===== מובייל: כפתור צף צמוד לתחתית בסגנון ההדר ===== */
-  @media (max-width: 640px) {
-    .zb-lead-tab {
-      top: auto;
-      right: 14px;
-      left: 14px;
-      bottom: 14px;
-      writing-mode: horizontal-tb;
-      justify-content: center;
-      text-align: center;
-      font-size: 1.02rem;
-      letter-spacing: 0;
-      padding: 15px 20px;
-      border-radius: 14px;
-      box-shadow: 0 14px 30px -12px rgba(95,168,51,.95);
-      transform: translateY(140%);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform .32s cubic-bezier(.16,1,.3,1), opacity .32s, background .18s;
+  /* ===== מובייל: סרגל תחתון ===== */
+  .zb-bar { display: none; }
+  @media (max-width: 640px) { .zb-lead-tab { display: none; } }
+  @media (max-width: 900px) {
+    :global(body:has(.zb-bar) .zb-lead-tab) { display: none; }   /* בטאבלט הלשונית מסתירה טקסט */
+    /* סרגל צף וקומפקטי: לא נמתח לרוחב המסך, גם לא בטאבלט */
+    .zb-bar {
+      position: fixed; z-index: 58; inset-inline: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+      max-width: 372px; margin-inline: auto;
+      display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 4px;
+      padding: 6px; border-radius: 20px;
+      background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 14px 34px -12px rgba(20,32,24,.34), 0 2px 6px rgba(20,32,24,.06);
+      transition: transform .28s cubic-bezier(.16,1,.3,1), visibility .28s;
     }
-    .zb-lead-tab::before { display: none; }      /* בלי עיפרון בכפתור התחתון */
-    .lt-side { display: none; }
-    .lt-pill { display: inline; }
-    .zb-lead-tab.zb-show {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
+    .zb-bar-off { transform: translateY(calc(100% + 30px)); visibility: hidden; }
+    .zb-bar-ic {
+      height: 48px; border-radius: 14px; color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: .75rem; font-weight: 600; line-height: 1;
     }
-    .zb-lead-tab:hover { padding-right: 20px; }  /* ביטול אפקט הדסקטופ */
-    /* When the bottom bar is showing, the WhatsApp button rises above it */
-    :global(.floaters) { transition: transform .32s cubic-bezier(.16,1,.3,1); }
-    :global(body:has(.zb-lead-tab.zb-show:not(.lt-no-mobile)) .floaters) { transform: translateY(-70px); }
-    .zb-lead-tab.lt-no-mobile { display: none; }
+    .zb-bar-ic:active { background: var(--tint); }
+    .zb-bar-ic :global(svg) { width: 21px; height: 21px; fill: none; stroke: var(--green-darker); stroke-width: 2; }
+    .zb-bar-wa :global(svg) { width: 23px; height: 23px; margin-block: -1px; fill: #1fa855; stroke: none; }
+    .zb-bar-cta {
+      height: 48px; padding-inline: 24px; border-radius: 14px; display: grid; place-items: center; white-space: nowrap;
+      background: var(--green-deep); color: #fff; font-weight: 700; font-size: 1rem;
+    }
+    .zb-bar-cta:active { background: var(--green-darker); }
+    @media (max-width: 350px) { .zb-bar-cta { padding-inline: 16px; font-size: .94rem; } }
+    :global(body:has(.zb-bar)) { --zb-bar: calc(72px + env(safe-area-inset-bottom)); }
+    :global(body:has(.zb-bar) .floaters) { display: none; }
+    :global(body:has(.zb-bar) footer.ft) { padding-bottom: calc(var(--zb-bar) + 16px); }
+    /* מקלדת פתוחה: הסרגל לא עולה מעליה */
+    :global(body:has(input:not([type="range"]):focus, textarea:focus) .zb-bar) { display: none; }
+    :global(html.a11y-contrast .zb-bar) { background: #111; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .zb-lead-tab { transition: background .18s, opacity .2s; }
+    .zb-lead-tab, .zb-bar { transition: none; }
   }
 </style>

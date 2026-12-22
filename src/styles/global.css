@@ -30,8 +30,11 @@ button{font-family:inherit}
 
 /* ---------- header ---------- */
 .site-header{position:sticky;top:0;z-index:50;background:rgba(246,245,239,.85);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
-.header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
-.brand img{height:46px;width:auto}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 0}
+/* לוגו + סלוגן כיחידה אחת: הסלוגן בשורה אחת, נמתח בדיוק לרוחב הלוגו */
+.brand{--lh:48px;display:inline-block;flex:none;line-height:1}
+.brand img{display:block;height:var(--lh);width:auto}
+.brand-tag{display:block;width:0;min-width:100%;margin-top:4px;color:#000;font-weight:600;font-size:calc(var(--lh)*.218);line-height:1.2;white-space:nowrap;text-align:justify;text-align-last:justify}
 .header-cta{display:flex;align-items:center;gap:14px}
 .phone-link{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .phone-link svg{width:18px;height:18px;stroke:var(--green-deep)}
@@ -80,6 +83,11 @@ button{font-family:inherit}
 .err{color:#d64545;font-size:.85rem;margin-top:5px;display:none}
 .err.show{display:block}
 .wz-submit{width:100%;margin-top:6px}
+/* שדה סכום בשאלון */
+.money{position:relative}
+.money input{padding-inline-start:44px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.money input::placeholder{font-weight:400;color:#8b948d}
+.money span{position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);font-size:1.2rem;font-weight:700;color:var(--green-deep);pointer-events:none}
 .privacy-note{font-size:.82rem;color:var(--muted);margin-top:14px;text-align:center}
 .privacy-note svg{width:13px;height:13px;vertical-align:-2px;stroke:var(--green-deep)}
 .privacy-note a{color:var(--green-darker);text-decoration:underline}
@@ -474,21 +482,18 @@ section.block:has(.quotes){background:radial-gradient(ellipse 60% 50% at 20% 30%
 @media (min-width:1041px){.site-nav a.nav-cta{display:none}}
 
 /* hero headline (Nov 12 copy) */
-.zh-eyebrow{display:block;font-weight:500;font-size:1.05rem;line-height:1.4;color:var(--green-deep);margin-bottom:14px}
 .zh-hero h1{font-size:clamp(1.7rem,4.3vw,3.4rem);font-weight:900;line-height:1.18;letter-spacing:-.01em}
 .zh-h1-a,.zh-h1-b{display:block}
 .zh-h1-a{color:var(--ink)}
 .zh-h1-b{color:var(--green-deep)}
 @media (max-width:900px){.zh-hero h1{font-size:clamp(1.7rem,7.4vw,3rem)}}
-@media (max-width:420px){.zh-eyebrow{font-size:.98rem}}
 @media (min-width:901px) and (max-width:1200px){.zh-hero h1{font-size:3.7vw}}
 
 /* ---- hero on tablet/phone: zebra beside the text (left) ---- */
 @media (max-width:900px){
   .zh-hero-grid{grid-template-columns:1.2fr .8fr;column-gap:14px;row-gap:0;align-items:center;
-    grid-template-areas:"eye eye" "h1 h1" "lede stage" "act stage" "trust trust"}
+    grid-template-areas:"h1 h1" "lede stage" "act stage" "trust trust"}
   .zh-hero-text{display:contents}
-  .zh-eyebrow{grid-area:eye}
   .zh-hero h1{grid-area:h1}
   .zh-hero .lede{grid-area:lede;align-self:end;font-size:1.02rem;margin-top:16px}
   .zh-hero .hero-actions{grid-area:act;align-self:start;flex-direction:column;align-items:stretch;gap:10px;margin-top:18px}
@@ -550,13 +555,17 @@ section.block.biz-sec{padding-block:14px}
 /* עמוד רכב: פסים לאורך כל החלק העליון, וזברה רחבה עם רכב */
 .biz-hero-full::before{-webkit-mask-image:none;mask-image:none}
 .biz-hero-wide{grid-template-columns:1fr 300px}
-.biz-zebra-wide{height:250px}
+.biz-zebra-wide{height:auto;align-self:end}
 .biz-zebra-wide img{height:auto;width:290px}
-@media (max-width:720px){.biz-hero-wide{grid-template-columns:1fr 140px}.biz-zebra-wide{height:140px}.biz-zebra-wide img{width:140px}}
+@media (max-width:720px){.biz-hero-wide{grid-template-columns:1fr 140px}.biz-zebra-wide{height:auto}.biz-zebra-wide img{width:140px}}
 
 /* ===== ביקורות מגוגל ===== */
 .g-badge{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:-6px auto 16px;font-weight:600;color:#3d4a42;font-size:.98rem}
 .g-logo{width:22px;height:22px;flex:none}
+.g-badge b{font-size:1.5rem;font-weight:800;color:var(--ink);line-height:1}
+.g-badge{width:fit-content}
+.g-count{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b9c7ad}
+.g-badge:hover .g-count{color:var(--green-darker);text-decoration-color:currentColor}
 .g-stars{color:#f0a500;letter-spacing:2px}
 .g-reviews .q-body p{margin:0 0 8px}
 .g-reviews .q-body p:last-child{margin-bottom:16px}
@@ -568,8 +577,20 @@ section.block.biz-sec{padding-block:14px}
 .g-track.dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}
 .g-track:focus-visible{outline:2px solid var(--green-deep);outline-offset:4px;border-radius:12px}
 .g-track .g-slide{flex:0 0 calc((100% - 40px) / 3);scroll-snap-align:start;transform:none!important}
+.g-slide{display:flex;flex-direction:column}
+.g-slide .q-body{max-height:8.6em;overflow:hidden}
+.g-slide .q-body p:last-child{margin-bottom:0}
+.g-slide.q-cut:not(.q-open) .q-body{-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
+.g-slide.q-open .q-body{max-height:none}
+.q-more{align-self:flex-start;background:none;border:0;padding:8px 0;font:inherit;font-weight:700;color:var(--green-darker);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.q-more[hidden]{display:none}
+.g-slide .who{margin-top:auto;padding-top:14px}
 .g-arrow{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--green-deep);font-size:1.6rem;line-height:1;cursor:pointer;box-shadow:0 10px 22px -14px rgba(20,24,27,.45);display:grid;place-items:center}
 .g-arrow:hover{border-color:var(--green-deep)}
+.g-pause{display:flex;align-items:center;gap:7px;margin:10px auto 0;min-height:40px;padding:6px 14px;background:none;border:0;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);cursor:pointer}
+.g-pause:hover{color:var(--ink)}
+.g-pause i{width:10px;height:12px;border-inline:3px solid currentColor}
+.g-pause[aria-pressed="true"] i{width:0;height:0;border:0;border-block:6px solid transparent;border-left:10px solid currentColor}
 .g-prev{right:-20px}.g-next{left:-20px}
 @media (max-width:900px){.g-track .g-slide{flex-basis:calc((100% - 20px) / 2)}}
 @media (max-width:640px){.g-track .g-slide{flex-basis:86%}.g-arrow{display:none}}
@@ -788,7 +809,7 @@ footer.ft :focus-visible,.zb-lead-tab:focus-visible{outline-color:#fff}
 }
 
 /* entrance: text line by line, then the arch rises and the zebra steps onto it */
-.zh-hero .zh-eyebrow,.zh-hero .zh-h1-a,.zh-hero .zh-h1-b,.zh-hero .lede,.zh-hero .hero-actions,.zh-hero .zh-trust{animation:zbRise .8s var(--ease-out) backwards}
+.zh-hero .zh-h1-a,.zh-hero .zh-h1-b,.zh-hero .lede,.zh-hero .hero-actions,.zh-hero .zh-trust{animation:zbRise .8s var(--ease-out) backwards}
 .zh-hero .zh-h1-a{animation-delay:.07s}
 .zh-hero .zh-h1-b{animation-delay:.16s}
 .zh-hero .lede{animation-delay:.26s}
@@ -989,3 +1010,81 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.18)}
   @keyframes zbSeam{from{transform:scaleX(0)}}
 }
 @media (prefers-reduced-motion:reduce){.zh-how::before,.zh-faq::before{animation:none}}
+
+/* הלוגו השקוף על רקע שחור (מצב ניגודיות גבוהה) */
+html.a11y-contrast .brand{background:#fff;border-radius:8px;padding:4px 8px}html.a11y-contrast .brand .brand-tag{color:#000!important}
+
+/* =====================================================================
+   שפת העיצוב של זברה (דצמבר 2026)
+   שחור־לבן של זברה, וירוק אחד ששמור לפעולות ולהדגשות.
+   משטחים שטוחים עם קו דק: בלי מעברי צבע ובלי צללים צבעוניים.
+   הפסים נלקחים מהלוגו עצמו (images/zebra-stripes.webp).
+   ===================================================================== */
+:root{--grad-green:var(--green-deep);--grad-band:var(--green-deep);
+  --shadow:0 18px 40px -26px rgba(20,24,27,.28);--shadow-sm:none}
+
+/* כותרות: גופן מרובע שמתאים לאותיות של הלוגו */
+h1,h2,h3,h4,.display,.q-title,.cr-amount,.zh-num{font-family:"Rubik","Noto Sans Hebrew",system-ui,sans-serif}
+h1,h2,h3,h4,.display,.sec-head h2,.zh-hero h1,.zh-card h3,.zh-step h3,.advocate h2,.cr-amount,.zh-num{font-weight:700}
+h1,h2{letter-spacing:-.02em;text-wrap:balance}
+
+/* כפתורים: ירוק אחיד. המשני ניטרלי, כדי שיהיה רק כפתור בולט אחד */
+.btn{background:var(--green-deep);box-shadow:none;border-radius:12px;font-weight:700}
+.btn::after{display:none}
+.btn:hover{background:var(--green-darker);box-shadow:none;transform:none}
+.btn-line{background:transparent;color:var(--ink);border:1.5px solid #c9cbc1}
+.btn-line:hover{background:#fff;color:var(--ink);border-color:var(--ink)}
+
+/* רקעים שטוחים */
+.qualify,.page-hero{background:var(--tint)}
+section.block:has(.quotes),.zh-videos{background:none}
+.zh-stripes,.zh-halo,.zh-card-glow,.biz-zebra::before{display:none}
+.zh-arch{background:#e3ecd8;box-shadow:none}
+.zh-arch::after{display:none}
+
+/* כרטיסים */
+.zh-card,.quote,.logo-cell,.biz-card,.biz-docs,.wz-card{box-shadow:none}
+.zh-card{border-radius:20px}
+.zh-card::after{display:none}
+.zh-card-art{background:var(--tint)}
+.zh-card:hover,.zh-card:focus-visible,.card:hover,.post-card:hover,.biz-card:hover{box-shadow:var(--shadow);border-color:#cfd3c6}
+.quote{background:#fff;border:1px solid var(--line);border-radius:20px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.quote:hover{transform:none}
+.zh-num,.zh-step.on .zh-num{box-shadow:none}
+.zh-step.on .zh-num{background:var(--ink)}
+
+/* מחשבון: בלי מסגרת של מכשיר */
+.calc{padding:0;gap:0;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:none}
+.calc-controls,.calc-result{border-radius:0;box-shadow:none}
+.calc-result{background:var(--ink)}
+.calc-result::before,.calc-result::after{display:none}
+.calc-result .btn{background:var(--green-deep);color:#fff;box-shadow:none}
+.calc-result .btn:hover{background:var(--green)}
+.cr-amount{text-shadow:none}
+.cr-label,.cr-note{color:#c3c8c0}
+.calc-type.is-active{background:var(--ink);box-shadow:none}
+
+/* הפאנל המרכזי: הזברה מהלוגו, שלמה ובמרכז, מעל הטקסט */
+.advocate{background:var(--ink);box-shadow:none;border-radius:28px;text-align:center;padding:60px 6vw 64px;display:flex;flex-direction:column;align-items:center}
+.advocate::before{position:static;inset:auto;flex:none;height:190px;width:auto;aspect-ratio:1078/1288;margin-bottom:30px;animation:none;
+  background:url(/images/zebra-stripes.webp) center/contain no-repeat;-webkit-mask-image:none;mask-image:none}
+.advocate::after{display:none}
+.advocate h2{font-size:clamp(1.9rem,3.6vw,2.9rem);margin-bottom:16px}
+.advocate>p{color:#c9cec6}
+.adv-chips{gap:10px 28px}
+.adv-chips span{background:none;border:0;padding:0}
+@media (max-width:600px){.advocate{padding:44px 24px 48px}.advocate::before{height:150px;margin-bottom:24px}}
+
+/* כותרת תחתונה */
+footer.ft{background:var(--ink)}
+footer.ft::before{inset:auto;left:-60px;top:-60px;width:560px;height:670px;opacity:.045;
+  background:url(/images/zebra-stripes.webp) center/contain no-repeat;-webkit-mask-image:none;mask-image:none}
+.ft-logo{background:none;border-radius:0;padding:0;box-shadow:none}
+.ft-logo img{height:48px;width:auto;filter:brightness(0) invert(1)}
+.ft-cta{background:var(--green-deep);color:#fff}
+.ft-cta:hover{background:var(--green)}
+.ft-slogan span,.ft-ci svg{color:#a9d67c;stroke:#a9d67c}
+html.a11y-contrast .calc-result .btn,html.a11y-contrast .ft-cta{color:#fff}
+@media (max-width:740px){.calc-result{border-radius:16px}}
+.biz-hero .btn{margin-bottom:8px}
+html.a11y-contrast .site-nav .nav-dd:first-of-type .dd-btn{color:#ffe600}

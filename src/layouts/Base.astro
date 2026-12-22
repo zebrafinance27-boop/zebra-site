@@ -14,7 +14,7 @@ const {
   type = "website",
   checkCta = false,   // car pages: the floating CTA leads to the digital car check (/check/)
   noCta = false,      // true: a page with no lead-capture elements (about)
-  mobileTab = true,   // false: hide the floating bottom button on phones (home page + articles); the desktop side tab stays
+  mobileTab = true,   // false: no bottom contact bar on phones (articles); the desktop side tab stays
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -78,7 +78,7 @@ const siteSchema = {
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700;800;900&family=Rubik:wght@700&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />

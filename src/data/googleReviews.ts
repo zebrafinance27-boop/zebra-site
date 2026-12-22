@@ -2,9 +2,8 @@
 // להוספת ביקורת: מוסיפים אובייקט לרשימה. home: true = מוצגת גם בדף הבית.
 export const GOOGLE_REVIEW_URL = "https://g.page/r/CUgT18XqKqmcEBM/review";
 export const GOOGLE_PROFILE_URL = "https://www.google.com/maps?cid=11288601128810779464";
-// הציון ומספר הביקורות כפי שמופיעים בפרופיל בגוגל. נבדק ב-22.12.2026. לעדכן כאן כשהם משתנים.
+// הציון כפי שמופיע בפרופיל בגוגל. נבדק ב-22.12.2026. לעדכן כאן כשהוא משתנה.
 export const GOOGLE_RATING = "5.0";
-export const GOOGLE_COUNT = 18;
 
 export type GoogleReview = { name: string; rating: number; text: string[]; home?: boolean };
 

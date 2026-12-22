@@ -100,7 +100,7 @@ function aText(el){const l=el.querySelector(".oc-label");return (l?l.textContent
 let stack=[];          // היסטוריית מסכים לכפתור "חזרה"
 let curPct=20;
 
-const stepLabels={q0:"שאלה 1",q1:"שאלה 2",q2:"שאלה 3",q3:"שאלה 3",b1:"שאלה 2",b2:"שאלה 3",b3:"שאלה 4",details:"פרטים אחרונים",done:"סיום",no:""};
+const stepLabels={q0:"שאלה 1",q1:"שאלה 2",c1:"שאלה 2",q2:"שאלה 3",q3:"שאלה 3",b1:"שאלה 2",b2:"שאלה 3",b3:"שאלה 4",details:"פרטים אחרונים",done:"סיום",no:""};
 function setProgress(p){curPct=p;document.getElementById("wzProg").style.width=p+"%";}
 
 function goScreen(name,pct){
@@ -124,13 +124,16 @@ function restart(){stack=[];Object.keys(picked).forEach(k=>delete picked[k]);wiz
 /* בחירה עם משוב קצר ואז מעבר */
 function pick(el,then){el.classList.add("sel");setTimeout(()=>{then();el.classList.remove("sel");},180);}
 
-/* Q0: loan type. Any purpose / car continue to the existing questions; business has its own track;
+/* Q0: loan type. Any purpose asks what the client owns (Q1); car asks about the car only (year, then lien status);
+   business has its own track;
    property goes straight to the contact details (same as answering "property" in Q1) */
 function answerQ0(v,el){picked.q0={key:v,question:qText("q0"),answer:aText(el)};pick(el,()=>{
   if(v==="business")nav("b1",40);
   else if(v==="property")nav("details",85);
+  else if(v==="car")nav("c1",45);
   else nav("q1",45);
 });}
+function answerC1(v,el){picked.c1={key:v,question:qText("c1"),answer:aText(el)};pick(el,()=>nav("q2",65));}
 /* Business track: b1 type -> b2 years active -> b3 returns -> details (returns do not block) */
 function answerB(id,next,el){picked[id]={key:id,question:qText(id),answer:aText(el)};pick(el,()=>{
   nav(next,{b2:60,b3:75,details:85}[next]);
@@ -173,6 +176,8 @@ function submitLead(){
   if(picked.q0) qa[picked.q0.question]=picked.q0.answer;
   if(picked.q0&&picked.q0.key==="business"){
     ["b1","b2","b3"].forEach(k=>{ if(picked[k]) qa[picked[k].question]=picked[k].answer; });
+  }else if(picked.q0&&picked.q0.key==="car"){
+    ["c1","q2"].forEach(k=>{ if(picked[k]) qa[picked[k].question]=picked[k].answer; });
   }else if(!(picked.q0&&picked.q0.key==="property")){
     if(picked.q1) qa[picked.q1.question]=picked.q1.answer;
     if(picked.q1&&picked.q1.key==="vehicle"&&picked.q2) qa[picked.q2.question]=picked.q2.answer;

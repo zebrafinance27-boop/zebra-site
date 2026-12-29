@@ -1,103 +1,244 @@
 ---
 // הלוואה כנגד נכס — עמוד מוצר במבנה של עמוד "כנגד רכב".
-// TODO (זברה): להשלים נתוני מוצר אמיתיים כשיהיו — סכום מקסימלי, אחוז מימון משווי הנכס, תקופת החזר, רשימת מסמכים.
-// עד אז העמוד כתוב בלי מספרים, כדי לא להציג תנאים שלא אושרו.
+// הנתונים (מ-200,000 ₪, עד 85% דירה / 75% מסחרי וקרקע, עד 40 שנים) תואמים לסימולטור ולמאמרים.
 import Base from "../../layouts/Base.astro";
 import LeadForm from "../../components/LeadForm.astro";
-import RelatedArticles from "../../components/RelatedArticles.astro";
+import Partners from "../../components/Partners.astro";
+import GoogleReviews from "../../components/GoogleReviews.astro";
 import Steps from "../../components/Steps.astro";
 import PropertySim from "../../components/PropertySim.astro";
+import ArticleCard from "../../components/editorial/ArticleCard.astro";
+import { getEditorialItems } from "../../lib/editorial.js";
+import { Image } from "astro:assets";
+import founder from "../../assets/about/founder.jpg";
+import "../../styles/editorial.css";
 
 const faqs = [
-  { q: "מה זה הלוואה כנגד נכס?", a: "הלוואה שבה נכס נדל\"ן שבבעלותכם, כמו דירה או בית, משמש כבטוחה להחזר. הנכס נשאר בבעלותכם ואתם ממשיכים להשתמש בו כרגיל." },
-  { q: "כמה כסף אפשר לקבל?", a: "הסכום נקבע לפי שווי הנכס, המשכנתא או השעבוד הקיימים עליו, וההחזר החודשי שמתאים לכם. נבדוק עבורכם את האפשרויות מול גופי המימון." },
-  { q: "יש על הנכס משכנתא. אפשר בכל זאת?", a: "במקרים רבים כן. הבדיקה נעשית לפי השווי הפנוי בנכס, כלומר שווי הנכס פחות יתרת המשכנתא, ובכפוף לאישור הגוף המממן." },
-  { q: "למה זה בדרך כלל זול יותר מהלוואה רגילה?", a: "כשיש בטוחה כמו נכס, הסיכון של הגוף המממן נמוך יותר, ולכן בדרך כלל אפשר לקבל סכומים גבוהים יותר, פריסה ארוכה יותר וריבית נמוכה יותר מהלוואה בלי בטחונות. התנאים בפועל נקבעים על ידי הגוף המממן." },
+  { q: "מה זה הלוואה כנגד נכס?", a: "הלוואה שבה נכס נדל\"ן שבבעלותכם, כמו דירה, בית, חנות או קרקע, משמש כבטוחה להחזר. הנכס נשאר בבעלותכם ואתם ממשיכים להשתמש בו כרגיל." },
+  { q: "כמה כסף אפשר לקבל כנגד נכס?", a: "מ-200,000 ₪, ועד 85% משווי דירת מגורים או 75% משווי נכס מסחרי, קרקע או מגרש. הסכום בפועל נקבע לפי שמאות, החובות הקיימים על הנכס ויכולת ההחזר, בכפוף לאישור הגוף המממן." },
+  { q: "לכמה זמן אפשר לפרוס את ההחזר?", a: "אפשר לבדוק פריסה של עד 40 שנים. התקופה בפועל נקבעת לפי הגיל, נתוני הלקוח והגוף המממן." },
+  { q: "יש על הנכס משכנתא. אפשר בכל זאת?", a: "כן, ניתן לבדוק. המשכנתא הקיימת יחד עם ההלוואה החדשה יכולות להגיע עד 85% משווי הדירה במסלולים המתאימים." },
+  { q: "מה זה משכנתא שנייה?", a: "הלוואה בשעבוד דירה שכבר רשומה עליה משכנתא. המשכנתא הקיימת נשארת, וההלוואה החדשה נרשמת אחריה." },
+  { q: "הבנק סירב להגדיל לי את המשכנתא. אפשר לבדוק?", a: "כן. לגופי מימון חוץ בנקאיים מדיניות שונה משל הבנק, ולכן סירוב מהבנק לא אומר בהכרח שאין אפשרות. אין בכך הבטחה לאישור." },
+  { q: "היו לי איחורים או צ׳קים שחזרו. אפשר?", a: "אפשר לבדוק גם כשהיו איחור אחד עד שלושה בתשלומים. ההחלטה תלויה בכלל הנתונים ובגוף המממן." },
+  { q: "יש לי תיק בהוצאה לפועל. אפשר לבדוק?", a: "אפשר לבדוק, בכפוף לנתונים ולמדיניות הגוף המממן." },
+  { q: "צריך שמאות?", a: "כן. שווי הנכס נקבע לפי שמאות, והוא משפיע ישירות על הסכום שאפשר לקבל. כדאי לברר מראש מה עלותה." },
+  { q: "אילו מסמכים צריך?", a: "תעודות זהות, מסמכים על הנכס (כמו נסח טאבו או אישור זכויות), מסמכי הכנסות ודפי בנק. הרשימה משתנה מבקשה לבקשה." },
+  { q: "הנכס רשום על שני בני זוג או כמה יורשים. אפשר?", a: "אפשר לבדוק. בדרך כלל נדרשת הסכמה וחתימה של כל הבעלים, בהתאם לדרישות הגוף המממן." },
   { q: "לאילו מטרות אפשר להשתמש בכסף?", a: "לכל מטרה: איחוד הלוואות, שיפוץ, עזרה לילדים, השקעה, הון לעסק או כל צורך אחר." },
-  { q: "אילו מסמכים צריך?", a: "בדרך כלל תעודות זהות, מסמכים על הנכס (כמו נסח טאבו) ומסמכים על ההכנסות. את הרשימה המדויקת נעביר לכם לפי המסלול שמתאים לכם." },
+  { q: "מה קובע את הריבית?", a: "הגוף המממן קובע אותה לפי שיעור המימון, דרגת השעבוד, ההכנסות, נתוני האשראי, התקופה ומסלול הריבית." },
+  { q: "אפשר לסגור את ההלוואה לפני הזמן?", a: "בדרך כלל כן, באופן מלא או חלקי. ייתכן שתיגבה עמלת פירעון מוקדם, ולכן כדאי לבדוק זאת לפני החתימה." },
+  { q: "מה קורה אם לא עומדים בהחזרים?", a: "אי עמידה בהחזרים עלולה לגרור ריבית פיגורים והליכי גבייה, ובסופו של דבר מימוש הנכס. לכן בוחרים החזר שאפשר לעמוד בו לאורך זמן." },
+  { q: "כמה עולה לבדוק התאמה?", a: "בדיקת ההתאמה חינם ובלי התחייבות. שכר הטרחה משולם רק אחרי שההלוואה אושרה והכסף נכנס לחשבון." },
+  { q: "האם זברה נותנת את ההלוואה?", a: "לא. זברה היא מתווכת: משווים בין גופי מימון ומייצגים אתכם מולם. ההלוואה עצמה ניתנת על ידי הגוף המממן, ואישורה ותנאיה כפופים לבדיקתו." },
 ];
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
+
+// פרטי העסק בפורמט שמנועי חיפוש קוראים. אותם פרטים שמופיעים בתחתית האתר.
+const businessSchema = {
+  "@context": "https://schema.org",
+  "@type": "FinancialService",
+  name: "זברה פיננסים",
+  url: "https://zebra-finance.co.il/",
+  image: "https://zebra-finance.co.il/icon-512.png",
+  telephone: "+972-54-599-5519",
+  address: { "@type": "PostalAddress", streetAddress: "כיכר מאירהוף 4", addressLocality: "חיפה", addressCountry: "IL" },
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "09:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "08:30", closes: "12:00" },
+  ],
+};
+
+const cases = [
+  ["יש כבר משכנתא", "משכנתא שנייה, בלי לגעת במשכנתא הקיימת.", "/blog/second-mortgage/"],
+  ["הבנק אמר לא", "הנכס שווה הרבה והבנק סירב? יש מה לבדוק.", "/blog/property-loan-bank-refused/"],
+  ["דירה בירושה", "מתי אפשר לשעבד, ומה קורה כשיש כמה אחים.", "/blog/inherited-property-loan/"],
+  ["נכס מסחרי", "חנות, משרד או מחסן, גם כשהנכס מושכר.", "/blog/commercial-property-loan/"],
+  ["קרקע או מגרש", "גם קרקע חקלאית או בחכירה מרמ\"י.", "/blog/land-loan/"],
+  ["הון לעסק", "כשהעסק צריך סכום משמעותי ויש נכס בבעלותכם.", "/blog/business-loan-against-property/"],
+];
+const GUIDES = ["property-loan-boi-2026-change", "second-mortgage", "loan-against-parents-property", "property-loan-bank-refused", "commercial-property-loan", "land-loan"];
+const editorial = await getEditorialItems();
+const guides = GUIDES.map((slug) => editorial.find((i) => i.slug === slug)).filter(Boolean);
 ---
 <Base
-  title="הלוואה כנגד נכס: מימון גבוה על בסיס הדירה שלכם | זברה"
-  description="הלוואה כנגד נכס: מימון על בסיס שווי הדירה או הבית שבבעלותכם, גם כשיש משכנתא קיימת. הנכס נשאר שלכם. בודקים עבורכם מול כ-30 גופי מימון, בלי תשלום מראש."
+  title="הלוואה כנגד נכס עד 85% משווי הנכס | זברה פיננסים"
+  description="הלוואה כנגד נכס מ-200,000 ₪ ועד 85% משווי דירה, גם כשיש משכנתא קיימת. לדירה, נכס מסחרי או קרקע. משווים בשבילכם מול כ־30 גופי מימון, בלי תשלום מראש."
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(businessSchema)} />
 
   <section class="page-hero biz-hero biz-hero-full">
     <div class="wrap biz-hero-grid biz-hero-wide">
       <div class="biz-hero-text">
-        <h1>הלוואה כנגד נכס</h1>
-        <p>מימון על בסיס שווי הדירה או הבית שבבעלותכם. הנכס נשאר שלכם, ואתם ממשיכים לגור בו כרגיל.</p>
+        <h1 class="np-h1">הלוואה כנגד נכס <br />עד 85% משווי הנכס</h1>
+        <p>מימון על בסיס שווי הנכס שבבעלותכם, למגורים או להשקעה, גם כשיש משכנתא.</p>
         <a class="btn ps-hero-btn" href="#sim">לסימולטור ההלוואה</a>
-        <span class="biz-for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>גם כשיש משכנתא קיימת</span>
+        <span class="biz-for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מ-200,000 ₪ · עד 40 שנים</span>
       </div>
       <div class="biz-zebra biz-zebra-wide"><img class="zp-img" src="/images/zebra-property.webp" alt="הזברה של זברה עם מפתח, ליד בית, בניין מגורים ונכס מסחרי" width="1254" height="1254" fetchpriority="high"></div>
     </div>
   </section>
-
-  <PropertySim />
 
   <section class="block biz-sec">
     <div class="wrap biz-wrap">
       <div class="biz-cards">
         <div class="biz-card">
           <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
-          <h3>הנכס נשאר שלכם</h3>
-          <p>ממשיכים לגור בנכס ולהשתמש בו כרגיל לאורך כל תקופת ההלוואה.</p>
+          <h3>לכל סוגי הנכסים</h3>
+          <p>דירה למגורים או להשקעה, משרד, נכס מסחרי, קרקע או מגרש.</p>
         </div>
         <div class="biz-card">
           <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
           <h3>סכומים גבוהים ופריסה ארוכה</h3>
-          <p>בזכות הבטוחה בנכס, בדרך כלל אפשר לקבל יותר כסף ולפרוס את ההחזר לתקופה ארוכה יותר.</p>
+          <p>בזכות הבטוחה בנכס, אפשר לקבל סכומים גדולים יותר ולפרוס את ההחזר לתקופה ארוכה יותר.</p>
         </div>
         <div class="biz-card">
           <div class="biz-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6"/><path d="M12 6.5v11"/></svg></div>
-          <h3>בדרך כלל ריבית נמוכה יותר</h3>
-          <p>לרוב התנאים טובים יותר מהלוואה בלי בטחונות. התנאים בפועל נקבעים על ידי הגוף המממן.</p>
+          <h3>ריבית נמוכה ואטרקטיבית</h3>
+          <p>תנאים טובים וגמישים יותר מהלוואה ללא בטחונות. התנאים בפועל נקבעים על ידי הגוף המממן.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap prose">
-      <h2>מימון על בסיס שווי הנכס</h2>
-      <p>הלוואה כנגד נכס מאפשרת לכם להשתמש בשווי הדירה או הבית שבבעלותכם כדי לקבל מימון משמעותי. <strong>הנכס נשאר בבעלותכם</strong>, ואתם ממשיכים לגור בו כרגיל. אנחנו בודקים עבורכם את האפשרויות מול כ-30 גופי מימון ומלווים אתכם עד שהכסף בחשבון.</p>
-
-      <h2>למי זה מתאים?</h2>
-      <ul>
-        <li>בעלי דירה או בית בבעלותם.</li>
-        <li>גם כשיש על הנכס משכנתא קיימת, בהתאם לשווי הפנוי בנכס.</li>
-        <li>מי שצריך סכום גבוה, למשל לאיחוד הלוואות, שיפוץ או השקעה.</li>
-        <li>מי שמחפש החזר חודשי נמוך יותר בזכות פריסה ארוכה.</li>
+  <section class="block hm-car">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <h2>כמה אפשר לקבל, ולמי זה מתאים?</h2>
+        <p>מקבלים מימון על בסיס שווי הנכס שבבעלותכם.</p>
+      </div>
+      <ul class="hm-nums reveal">
+        <li><strong>מ-200,000 ₪</strong><span>סכום ההלוואה</span></li>
+        <li><strong>עד 85%</strong><span>משווי דירת מגורים</span></li>
+        <li><strong>עד 75%</strong><span>מסחרי, קרקע או מגרש</span></li>
+        <li><strong>עד 40</strong><span>שנים</span></li>
       </ul>
+      <div class="hm-cols reveal">
+        <div>
+          <h3>למי זה מתאים?</h3>
+          <ul>
+            <li>בעלי דירה למגורים או השקעה, נכס מסחרי או קרקע.</li>
+            <li>גם כשיש על הנכס משכנתא קיימת.</li>
+            <li>מי שצריך סכום גבוה ופריסה ארוכה.</li>
+            <li>שכירים, עצמאים ובעלי עסקים.</li>
+            <li>גם מי שקיבל סירוב מהבנק.</li>
+            <li>לבעלי עסקים וחברות שצריכים מימון.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>מה צריך להביא?</h3>
+          <p>תעודות זהות, מסמכים על הנכס (כמו נסח טאבו או אישור זכויות), מסמכי הכנסות ודפי בנק, המשתנים מבקשה לבקשה.</p>
+        </div>
+      </div>
+      <p class="hm-note">הסכום, התנאים והאישור נקבעים על ידי הגוף המממן. אי-עמידה בהחזרים עלולה להביא למימוש הנכס.</p>
     </div>
   </section>
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">מה צריך כדי להתחיל?</h2>
-      <div class="biz-docs">
-        <div class="biz-ic biz-ic-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
-        <div>
-          <h3>כמה פרטים על הנכס</h3>
-          <p>מתחילים בשיחה קצרה. את רשימת המסמכים המדויקת נעביר לכם לפי המסלול שמתאים לכם.</p>
-        </div>
+  <PropertySim />
+
+  <section class="block">
+    <div class="wrap biz-wrap prose">
+      <h2>איך עובדת הלוואה כנגד נכס?</h2>
+      <p>גוף המימון או הבנק נותן לכם את הכסף, ורושם שעבוד על הנכס כבטוחה להחזר. את ההלוואה מחזירים בתשלומים חודשיים, ובזכות הבטוחה אפשר בדרך כלל לקבל סכום גבוה יותר ולפרוס אותו לתקופה ארוכה יותר.</p>
+      <p>לפני האישור נעשית שמאות לנכס ונבדקת יכולת ההחזר. אנחנו בודקים עבורכם מול כ-30 גופי מימון ומלווים אתכם בכל שלב לאורך התהליך, עד לקבלת הכספים לחשבון הבנק.</p>
+      <h3>מה המשמעות של שעבוד?</h3>
+      <p>השעבוד לא הופך את גוף המימון לבעלים של הנכס. אתם ממשיכים לגור בו או להשכיר אותו, בהתאם לתנאי ההסכם. אם תרצו למכור, מסדירים את יתרת ההלוואה במסגרת המכירה והשעבוד מוסר. במידה ותרצו לרכוש נכס חדש כחלק מתהליך מכירת הדירה, יהיה ניתן לבדוק "גרירת משכנתא" לנכס החדש.</p>
+
+      <h2>הלוואה כנגד נכס או הלוואה רגילה?</h2>
+      <div class="hm-table">
+        <table>
+          <thead><tr><th></th><th>כנגד נכס</th><th>הלוואה רגילה</th></tr></thead>
+          <tbody>
+            <tr><th>בטוחה</th><td>הנכס שבבעלותכם</td><td>בלי נכס</td></tr>
+            <tr><th>סכום</th><td>מ-200,000 ₪, לפי שווי הנכס</td><td>בדרך כלל נמוך יותר</td></tr>
+            <tr><th>תקופת החזר</th><td>עד 40 שנים</td><td>קצרה יותר</td></tr>
+            <tr><th>שמאות ורישום שעבוד</th><td>נדרשים</td><td>לא נדרשים</td></tr>
+            <tr><th>הסיכון</th><td>הנכס עצמו אם לא עומדים בהחזרים, ריבית פיגורים והליכי גבייה</td><td>ריבית פיגורים והליכי גבייה</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>בבנקים, הלוואה לכל מטרה בשעבוד דירה מגיעה בדרך כלל עד 50% משווי הדירה. דרך זברה אפשר לבדוק מסלולים של עד 85%.</p>
+
+      <h2>ממה נקבע הסכום שתקבלו?</h2>
+      <ul>
+        <li><strong>שווי הנכס:</strong> לפי שמאות.</li>
+        <li><strong>סוג הנכס:</strong> דירה, נכס מסחרי או קרקע.</li>
+        <li><strong>חובות קיימים על הנכס:</strong> יתרת המשכנתא יורדת מתקרת המימון.</li>
+        <li><strong>יכולת ההחזר:</strong> הכנסות, התחייבויות ונתוני אשראי.</li>
+      </ul>
+      <p><strong>דוגמה להמחשה בלבד:</strong> דירה בשווי 2,000,000 ₪ ומשכנתא שנשארה בה 500,000 ₪. תקרה של 85% היא 1,700,000 ₪, ואחרי הפחתת המשכנתא אפשר לבדוק עד 1,200,000 ₪. זו תקרה בלבד, לא סכום שבהכרח יאושר.</p>
+
+      <h2>דוגמת החזר: 500,000 ₪</h2>
+      <div class="hm-table">
+        <table>
+          <thead><tr><th>תקופה</th><th>החזר חודשי</th><th>סך ההחזר</th></tr></thead>
+          <tbody>
+          <tr><th>15 שנים</th><td>כ-3,902 ₪</td><td>כ-702,373 ₪</td></tr>
+          <tr><th>20 שנים</th><td>כ-3,245 ₪</td><td>כ-778,749 ₪</td></tr>
+          <tr><th>30 שנים</th><td>כ-2,623 ₪</td><td>כ-944,398 ₪</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>להמחשה בלבד, ואינה הצעת אשראי. לוח שפיצר, בריבית קבועה של 4.8% כמו בסימולטור, בלי הצמדה, עמלות, שמאות או שכר טרחה. פריסה ארוכה מקטינה את ההחזר, אבל מגדילה את הסכום הכולל.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <h2>דוגמאות למצבים שבהם זה יכול לעזור</h2>
+        <p>אלה רק כמה דוגמאות. אם המצב שלכם לא מופיע כאן, אפשר עדיין לבדוק.</p>
+      </div>
+      <div class="hm-cases">
+        {cases.map(([title, text, href]) => <a class="hm-case" href={href}><h3>{title}</h3><p>{text}</p><span>לקריאה ←</span></a>)}
       </div>
     </div>
   </section>
+
+  <section class="block">
+    <div class="wrap biz-wrap prose">
+      <h2>מה בודקים לפני שחותמים?</h2>
+      <ul>
+        <li>הריבית ומסלול ההלוואה, ואם יש הצמדה.</li>
+        <li>ההחזר החודשי וסכום ההחזר הכולל.</li>
+        <li>עלויות נלוות: שמאות, רישום שעבוד וביטוחים.</li>
+        <li>תנאי הפירעון המוקדם.</li>
+        <li>אם יש תשלום גדול בסוף התקופה.</li>
+      </ul>
+      <p>אצל זברה שכר הטרחה משולם רק אחרי שההלוואה אושרה והכסף נכנס לחשבון.</p>
+    </div>
+  </section>
+
+<section class="block hm-who">
+  <div class="wrap hm-who-grid reveal">
+    <Image src={founder} alt="שי נפתלי, מייסד זברה" widths={[280, 480]} sizes="(max-width: 640px) 60vw, 240px" format="webp" class="hm-who-img" />
+    <div>
+      <h2>מאחורי כל בקשה יש אנשים.</h2>
+      <p>הקמנו את זברה מתוך אמונה שלכל אדם שמקבל החלטה פיננסית מגיע להבין את האפשרויות שעומדות בפניו.</p>
+      <p>המטרה שלנו היא להיות בצד שלכם, להסביר את הדברים כמו שהם וללוות אתכם לאורך הדרך.</p>
+      <p class="hm-sign"><strong>שי נפתלי</strong>, מייסד זברה</p>
+      <a href="/about/">עוד עלינו ←</a>
+    </div>
+  </div>
+</section>
 
   <Steps />
 
-  <section class="block biz-sec">
-    <div class="wrap biz-wrap">
-      <h2 class="biz-h2">שאלות נפוצות</h2>
-      <div class="faq biz-faq">
+  <Partners />
+
+  <LeadForm />
+
+  <section class="block zh-faq" style="background:var(--paper);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <h2>כל מה שרציתם לדעת</h2>
+      </div>
+      <div class="faq reveal">
         {faqs.map((f) => (
           <details class="faq-item"><summary>{f.q}<span class="fq-ic"></span></summary><div class="faq-a">{f.a}</div></details>
         ))}
@@ -105,15 +246,63 @@ const faqSchema = {
     </div>
   </section>
 
-  <RelatedArticles category="property" />
+  <section class="block hm-articles">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <h2>מדריכים על הלוואה כנגד נכס</h2>
+      </div>
+      <div class="ed-grid">
+        {guides.map((it) => <ArticleCard item={it} reveal={false} sizes="(max-width: 640px) 46vw, (max-width: 1100px) 46vw, 380px" />)}
+      </div>
+    </div>
+  </section>
 
-  <LeadForm />
+  <GoogleReviews />
 </Base>
 
 <style>
+  @media (max-width: 720px) { .np-h1 { font-size: 1.4rem !important; line-height: 1.3; } .biz-hero .biz-for { font-size: .85rem; } }
   .ps-hero-btn { display: inline-flex; margin-top: 18px; text-decoration: none; }
   /* square art: keep it inside the 250px hero box (the car art is wider than it is tall) */
   .biz-zebra-wide img.zp-img { width: 250px; }
   @media (max-width: 720px) { .biz-zebra-wide img.zp-img { width: 140px; } }
   @media (max-width: 720px) { .ps-hero-btn { padding: 12px 18px; font-size: .95rem; margin-top: 12px; } }
+  .hm-table { overflow-x: auto; }
+  .hm-table table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
+  .hm-table th, .hm-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: start; vertical-align: top; }
+  .hm-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .hm-case { display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; text-decoration: none; color: inherit; }
+  .hm-case h3 { margin: 0 0 8px; }
+  .hm-case p { margin: 0 0 10px; line-height: 1.6; }
+  .hm-case span { font-weight: 700; color: var(--green-deep); }
+  @media (max-width: 900px) { .hm-cases { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .hm-cases { grid-template-columns: 1fr; } .hm-table table { font-size: .82rem; } .hm-table th, .hm-table td { padding: 8px 6px; } }
+  .hm-nums { list-style: none; margin: 0 auto 32px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 920px; }
+  .hm-nums li { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 10px; text-align: center; }
+  .hm-nums strong { display: block; font-size: clamp(1.15rem, 2.4vw, 1.6rem); }
+  .hm-nums span { font-size: .9rem; opacity: .75; }
+  .hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 920px; margin: 0 auto; }
+  .hm-cols h3 { margin: 0 0 10px; }
+  .hm-cols ul { margin: 0 0 20px; padding-inline-start: 20px; line-height: 1.9; }
+  .hm-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+  .hm-actions a { text-decoration: none; }
+  .hm-note { text-align: center; font-size: .85rem; opacity: .7; margin-top: 16px; }
+  .hm-who-grid { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: center; max-width: 820px; }
+  .hm-who-grid :global(.hm-who-img) { width: 100%; height: auto; border-radius: 20px; }
+  .hm-who h2 { margin: 0 0 14px; }
+  .hm-who p { margin: 0 0 12px; line-height: 1.7; }
+  .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: span 4; }
+  @media (max-width: 1000px) { .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: span 6; } }
+  @media (max-width: 640px) {
+    .hm-articles .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+    .hm-articles .ed-grid > :global(.ed-card:nth-child(n)) { grid-column: auto; min-width: 0; }
+    .hm-articles .ed-grid :global(p), .hm-articles .ed-grid :global(.ed-tag), .hm-articles .ed-grid :global(.ed-meta), .hm-articles .ed-grid :global(.ed-more) { display: none; }
+    .hm-articles .ed-grid :global(h3) { font-size: .95rem; line-height: 1.35; }
+  }
+  @media (max-width: 720px) {
+    .hm-nums { grid-template-columns: repeat(2, 1fr); }
+    .hm-cols { grid-template-columns: 1fr; gap: 8px; }
+    .hm-who-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .hm-who-grid :global(.hm-who-img) { max-width: 220px; }
+  }
 </style>

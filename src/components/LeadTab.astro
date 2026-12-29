@@ -71,6 +71,11 @@ const label = check ? "בדיקת מימון לרכב" : "השאירו פרטי�
     box-shadow: -14px 0 30px -12px rgba(76,138,36,.95);
   }
 
+  /* בעמודי הנכס והרכב: משאירים שוליים ללשונית כדי שלא תכסה טקסט */
+  @media (min-width: 901px) and (max-width: 1360px) {
+    :global(body:has(.biz-hero-full) main .wrap) { width: min(1180px, 100% - 128px); }
+  }
+
   /* ===== מובייל: סרגל תחתון ===== */
   .zb-bar { display: none; }
   @media (max-width: 640px) { .zb-lead-tab { display: none; } }

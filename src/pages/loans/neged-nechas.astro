@@ -66,7 +66,7 @@ const editorial = await getEditorialItems();
 const guides = GUIDES.map((slug) => editorial.find((i) => i.slug === slug)).filter(Boolean);
 ---
 <Base
-  title="הלוואה כנגד נכס עד 85% משווי הנכס | זברה פיננסים"
+  title="הלוואה כנגד שעבוד דירה או נכס עד 85% | זברה"
   description="הלוואה כנגד נכס מ-200,000 ₪ ועד 85% משווי דירה, גם כשיש משכנתא קיימת. לדירה, נכס מסחרי או קרקע. משווים בשבילכם מול כ־30 גופי מימון, בלי תשלום מראש."
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
@@ -75,8 +75,8 @@ const guides = GUIDES.map((slug) => editorial.find((i) => i.slug === slug)).filt
   <section class="page-hero biz-hero biz-hero-full">
     <div class="wrap biz-hero-grid biz-hero-wide">
       <div class="biz-hero-text">
-        <h1 class="np-h1">הלוואה כנגד נכס <br />עד 85% משווי הנכס</h1>
-        <p>מימון על בסיס שווי הנכס שבבעלותכם, למגורים או להשקעה, גם כשיש משכנתא.</p>
+        <h1 class="np-h1">הלוואה כנגד שעבוד דירה או נכס <br />עד 85% משווי הדירה</h1>
+        <p>הלוואה לכל מטרה על בסיס שווי הנכס שבבעלותכם, למגורים או להשקעה, גם כשיש משכנתא.</p>
         <a class="btn ps-hero-btn" href="#sim">לסימולטור ההלוואה</a>
         <span class="biz-for"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מ-200,000 ₪ · עד 40 שנים</span>
       </div>
@@ -127,7 +127,6 @@ const guides = GUIDES.map((slug) => editorial.find((i) => i.slug === slug)).filt
             <li>מי שצריך סכום גבוה ופריסה ארוכה.</li>
             <li>שכירים, עצמאים ובעלי עסקים.</li>
             <li>גם מי שקיבל סירוב מהבנק.</li>
-            <li>לבעלי עסקים וחברות שצריכים מימון.</li>
           </ul>
         </div>
         <div>
@@ -261,7 +260,7 @@ const guides = GUIDES.map((slug) => editorial.find((i) => i.slug === slug)).filt
 </Base>
 
 <style>
-  @media (max-width: 720px) { .np-h1 { font-size: 1.4rem !important; line-height: 1.3; } .biz-hero .biz-for { font-size: .85rem; } }
+  @media (max-width: 720px) { .biz-hero-text { min-width: 0; } .np-h1 { white-space: nowrap; font-size: clamp(1.05rem, 5.4vw, 1.5rem) !important; line-height: 1.35; } .biz-hero .biz-for { font-size: .85rem; } }
   .ps-hero-btn { display: inline-flex; margin-top: 18px; text-decoration: none; }
   /* square art: keep it inside the 250px hero box (the car art is wider than it is tall) */
   .biz-zebra-wide img.zp-img { width: 250px; }
